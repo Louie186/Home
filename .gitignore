@@ -1,0 +1,14 @@
+# Personal data and secrets never go in this repo
+*.json
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.pdf
+.env
+.env.*
+*.key
+*.pem
+backup*
+receipts/
+.DS_Store

@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weekly budget planner</title>
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F7F4EE">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Budget">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Newsreader:wght@400;500&display=swap">
+<style>
+:root{
+  /* one warm paper world, one paprika accent; flat rows with hairlines, receipt leaders */
+  --bg:#F7F4EE;--card:#FDFBF7;--raised:#EFE9DF;--hl:rgba(31,27,22,.08);
+  --tx:#1F1B16;--sec:#5E554A;--mut:#7B7266;--ac:#B5381F;--ac-d:#8F2C18;
+  --f-body:'DM Sans',system-ui,sans-serif;--f-disp:'Newsreader',Georgia,serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--f-body);font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{max-width:520px;margin:0 auto;padding:32px 20px calc(104px + env(safe-area-inset-bottom))}
+h1{margin:0;font-family:var(--f-disp);font-size:32px;line-height:40px;font-weight:400;text-wrap:balance}
+.sub{font-size:14px;line-height:20px;color:var(--sec)}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:24px}
+.head .t{display:flex;flex-direction:column;gap:4px}
+.iconbtn{min-width:44px;min-height:44px;border:0;background:transparent;border-radius:12px;color:var(--sec);display:grid;place-items:center}
+.iconbtn:hover{background:var(--raised)}
+.wk{display:flex;align-items:center;gap:4px;margin-left:-12px}
+.wk .iconbtn{min-width:32px;min-height:32px}
+.sec{display:flex;flex-direction:column;gap:8px;margin-bottom:24px}
+.lab{font-size:13px;line-height:20px;font-weight:500;color:var(--sec);display:flex;justify-content:space-between;align-items:baseline}
+.card{background:var(--card);border:1px solid var(--hl);border-radius:16px;overflow:hidden}
+.row{display:flex;align-items:baseline;gap:0;min-height:44px;padding:0 16px;border-bottom:1px solid var(--hl);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;font-size:15px}
+.row:last-child{border-bottom:0}
+.row .n{line-height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%}
+.row .n small{color:var(--mut);font-size:13px}
+.lead{flex:1;min-width:12px;margin:0 8px;border-bottom:1.5px dotted rgba(31,27,22,.3)}
+.row .p{line-height:44px;font-weight:500;white-space:nowrap}
+.row .p.none{color:var(--ac);font-weight:500}
+.row .p.mut{color:var(--mut);font-weight:400}
+button.row:hover,label.row:hover{background:var(--raised)}
+label.row{align-items:center;gap:12px;cursor:pointer}
+label.row .grow{display:flex;align-items:baseline;flex:1;min-width:0;line-height:44px}
+label.row.done .n{text-decoration:line-through;color:var(--mut)}
+input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--ac);flex:none}
+.mrow{display:flex;align-items:center;gap:16px;padding:12px 0;border:0;border-bottom:1px solid var(--hl);background:none;width:100%;text-align:left}
+.mrow:last-of-type{border-bottom:0}
+.tile{width:44px;height:44px;border-radius:12px;background:var(--raised);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;line-height:16px;color:var(--sec);flex:none}
+.tile b{font-size:16px;line-height:20px;font-weight:500;color:var(--tx)}
+.mt{flex:1;display:flex;flex-direction:column;min-width:0}
+.mt b{font-size:16px;line-height:24px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt small{font-size:13px;line-height:20px;color:var(--sec)}
+.tag{font-size:13px;color:var(--mut)}
+.btn{min-height:48px;border-radius:12px;border:0;padding:0 20px;font-size:15px;font-weight:500;background:var(--ac);color:#fff;width:100%}
+.btn:hover{background:var(--ac-d)}
+.btn.sm{min-height:40px;border-radius:10px;padding:0 16px;font-size:14px;width:auto}
+.btn.ghost{background:transparent;color:var(--tx);border:1px dashed rgba(31,27,22,.25)}
+.btn.ghost:hover{background:var(--raised)}
+.btn.line{background:transparent;color:var(--tx);border:1px solid rgba(31,27,22,.2)}
+.btn.line:hover{background:var(--raised)}
+.btn.warn{background:transparent;color:var(--ac);border:1px solid rgba(181,56,31,.35)}
+.btn[disabled]{opacity:.5;cursor:default}
+.stack{display:flex;flex-direction:column;gap:12px}
+.bigfig{font-size:32px;line-height:40px;font-weight:500}
+.bar{height:6px;border-radius:3px;background:var(--raised);overflow:hidden}
+.bar>i{display:block;height:6px;border-radius:3px;background:var(--tx)}
+.bar.over>i{background:var(--ac)}
+.split{display:flex;justify-content:space-between;gap:12px;font-size:13px;line-height:20px;color:var(--sec)}
+.sum{padding-bottom:20px;border-bottom:1px solid var(--hl);margin-bottom:24px}
+.note{font-size:13px;line-height:20px;color:var(--sec)}
+.over-t{color:var(--ac);font-weight:500}
+.tip{display:flex;flex-direction:column;gap:12px;padding:16px 0;border-bottom:1px solid var(--hl)}
+.tip:last-child{border-bottom:0}
+.tip .l{display:flex;align-items:baseline;font-size:15px;line-height:24px}
+.tip .l b{font-weight:600;color:var(--ac)}
+.tip .foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pill{display:inline-block;font-size:12px;line-height:16px;padding:2px 8px;border-radius:999px;border:1px solid rgba(181,56,31,.35);color:var(--ac)}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;min-height:44px;border:1px solid rgba(31,27,22,.2);border-radius:10px;background:var(--card);padding:0 12px;font-size:16px}
+textarea{padding:10px 12px;line-height:22px;min-height:120px;resize:vertical}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld>span{font-size:13px;color:var(--sec)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.three{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--hl);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs nav{max-width:520px;margin:0 auto;display:flex;padding:8px 0 12px}
+.tabs a{flex:1;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;line-height:16px;color:var(--mut);text-decoration:none}
+.tabs a[aria-current=page]{color:var(--tx);font-weight:500}
+.ov{position:fixed;inset:0;background:rgba(31,27,22,.4);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:520px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+@media (min-width:640px){.ov{align-items:center}.sheet{border-radius:20px;max-height:86vh}}
+.sheet h2{margin:0;font-family:var(--f-disp);font-weight:400;font-size:24px;line-height:32px}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:22px}
+.seg{display:flex;gap:4px;background:var(--raised);padding:4px;border-radius:12px}
+.seg button{flex:1;min-height:40px;border:0;background:transparent;border-radius:8px;font-size:14px;color:var(--sec)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--tx);font-weight:500}
+.empty{padding:16px;color:var(--sec);font-size:14px}
+a.lnk{color:var(--ac);font-size:14px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:44px;height:44px;border:1px solid rgba(31,27,22,.2);border-radius:10px;background:var(--card);font-size:18px}
+.stepper span{min-width:32px;text-align:center;font-weight:500}
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--tx);color:#fff;border-radius:12px;padding:12px 16px;font-size:14px;z-index:20;max-width:90%}
+.hide{display:none!important}
+input[type=range]{flex:1;min-width:0;accent-color:var(--ac);height:32px;padding:0;border:0;background:transparent}
+.old{color:var(--ac)}
+.est{font-size:13px;line-height:18px;color:var(--sec)}
+.kv{display:flex;justify-content:space-between;font-size:15px;line-height:22px;padding:6px 0}
+.grid{display:grid;grid-template-columns:48px repeat(3,minmax(0,1fr));gap:6px;align-items:stretch}
+.gh{font-size:12px;line-height:16px;color:var(--sec);padding:0 2px 4px;text-align:left}
+.gd{font-size:12px;line-height:16px;color:var(--sec);display:flex;flex-direction:column;justify-content:center}
+.gd b{font-size:14px;line-height:18px;font-weight:500;color:var(--tx)}
+.cell{min-height:56px;border-radius:10px;border:1px solid var(--hl);background:var(--card);padding:6px 8px;font-size:12px;line-height:16px;text-align:left;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.cell span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.cell small{color:var(--mut);font-size:11px}
+.cell.empty{background:transparent;border:1px dashed rgba(31,27,22,.2);color:var(--mut);align-items:center;font-size:18px;padding:0}
+.cell:hover{background:var(--raised)}
+.dish{align-items:center!important;gap:12px}
+.dish .chk{width:20px;height:20px;border:1.5px solid rgba(31,27,22,.3);border-radius:6px;flex:none;position:relative}
+.dish[aria-pressed=true]{background:var(--raised)}
+.dish[aria-pressed=true] .chk{background:var(--ac);border-color:var(--ac)}
+.dish[aria-pressed=true] .chk::after{content:'';position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.dl{max-height:44vh;overflow:auto}
+.foot-s{position:sticky;bottom:-24px;background:var(--bg);padding:12px 0 4px;margin-bottom:-4px}
+</style>
+</head>
+<body>
+<div id="app"><div id="view" aria-live="polite"></div></div>
+<div class="tabs"><nav aria-label="Main" id="nav"></nav></div>
+<div id="sheet"></div>
+<div id="toast" class="toast hide" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+'use strict';
+/* ---------- helpers ---------- */
+var $=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var uid=function(){return Math.random().toString(36).slice(2,9)};
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var SLOTS=['Breakfast','Lunch','Dinner'];
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function pISO(s){var p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])}
+function addDays(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)}
+function today(){var d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function trim(n){return String(Math.round(n*100)/100)}
+function money(n){return (Math.round(n*100)/100).toFixed(2)}
+function key(n){return String(n).trim().toLowerCase()}
+var FAM={g:'g',kg:'g',ml:'ml',l:'ml',pc:'pc'};
+var MULT={g:1,kg:1000,ml:1,l:1000,pc:1};
+function toBase(a,u){return {amt:a*MULT[u],unit:FAM[u]}}
+function fmtAmt(a,u){
+  if(u==='g')return a>=1000?trim(a/1000)+' kg':trim(a)+' g';
+  if(u==='ml')return a>=1000?trim(a/1000)+' L':trim(a)+' ml';
+  return trim(a)+(a===1?' pc':' pcs');
+}
+function perLabel(u){return u==='pc'?'per piece':'per 100 '+u}
+function perVal(c,u){return u==='pc'?c:c*100}
+function unitsFor(fam){return fam==='g'?['g','kg']:fam==='ml'?['ml','l']:['pc']}
+function dispSize(size,fam){
+  if(fam==='g'&&size>=1000)return {n:trim(size/1000),u:'kg'};
+  if(fam==='ml'&&size>=1000)return {n:trim(size/1000),u:'l'};
+  return {n:trim(size),u:fam};
+}
+
+/* ---------- starter recipes: 4 servings, amounts in g / ml / pc ---------- */
+var RECIPES=[
+{id:'r-adobo',name:'Chicken adobo',servings:4,ing:[['Chicken thighs',1000,'g'],['Soy sauce',120,'ml'],['Vinegar',80,'ml'],['Garlic',40,'g'],['Bay leaves',3,'pc'],['Black peppercorns',5,'g'],['Cooking oil',30,'ml']],
+ steps:['Mix the chicken with soy sauce, vinegar and crushed garlic. Rest 30 minutes.','Heat the oil and brown the chicken pieces on both sides.','Pour in the marinade, add bay leaves and peppercorns, and 200 ml water.','Simmer 30 minutes until the chicken is tender.','Turn up the heat for 5 minutes to thicken the sauce. Serve with rice.']},
+{id:'r-sinigang',name:'Pork sinigang',servings:4,ing:[['Pork ribs',800,'g'],['Sinigang soup mix',1,'pc'],['Radish',150,'g'],['Long green beans',150,'g'],['Water spinach',150,'g'],['Tomatoes',2,'pc'],['Onion',1,'pc'],['Fish sauce',30,'ml']],
+ steps:['Boil the ribs in 1.5 litres of water for 45 minutes until tender, skimming the foam.','Add the onion and tomatoes and cook 5 minutes.','Stir in the soup mix, then add radish and beans. Cook 8 minutes.','Add the water spinach for 2 minutes.','Season with fish sauce and serve hot.']},
+{id:'r-tinola',name:'Chicken tinola',servings:4,ing:[['Chicken thighs',1000,'g'],['Ginger',40,'g'],['Onion',1,'pc'],['Garlic',20,'g'],['Green papaya',300,'g'],['Spinach',100,'g'],['Fish sauce',30,'ml'],['Cooking oil',15,'ml']],
+ steps:['Fry the garlic, onion and ginger in oil until soft.','Add the chicken and fish sauce, and stir for 5 minutes.','Add 1 litre of water and simmer 25 minutes.','Add the papaya and cook 10 minutes.','Add the spinach, cook 1 minute, and serve.']},
+{id:'r-afritada',name:'Chicken afritada',servings:4,ing:[['Chicken thighs',1000,'g'],['Tomato sauce',200,'ml'],['Potatoes',2,'pc'],['Carrots',1,'pc'],['Bell pepper',1,'pc'],['Onion',1,'pc'],['Garlic',20,'g'],['Fish sauce',20,'ml'],['Cooking oil',30,'ml']],
+ steps:['Fry the garlic and onion in oil. Brown the chicken.','Add tomato sauce, fish sauce and 200 ml water. Simmer 15 minutes.','Add the potatoes and carrots and cook 15 minutes.','Add the bell pepper for the last 5 minutes.','Serve with rice.']},
+{id:'r-menudo',name:'Pork menudo',servings:4,ing:[['Pork shoulder',600,'g'],['Pork liver',150,'g'],['Potatoes',2,'pc'],['Carrots',1,'pc'],['Bell pepper',1,'pc'],['Tomato sauce',200,'ml'],['Soy sauce',30,'ml'],['Onion',1,'pc'],['Garlic',20,'g'],['Cooking oil',30,'ml']],
+ steps:['Cut the pork, liver and vegetables into small cubes.','Fry garlic and onion, then brown the pork.','Add soy sauce, tomato sauce and 300 ml water. Simmer 30 minutes.','Add potatoes and carrots and cook 15 minutes.','Add the liver and bell pepper for 5 minutes. Serve.']},
+{id:'r-pancit',name:'Pancit canton',servings:4,ing:[['Pancit canton noodles',400,'g'],['Chicken breast',300,'g'],['Cabbage',200,'g'],['Carrots',1,'pc'],['Long green beans',100,'g'],['Soy sauce',45,'ml'],['Garlic',15,'g'],['Onion',1,'pc'],['Calamansi or lemon',2,'pc'],['Cooking oil',30,'ml']],
+ steps:['Slice the chicken and vegetables thin.','Fry garlic and onion, then cook the chicken through.','Add carrots, beans and cabbage and stir 3 minutes.','Pour in soy sauce and 300 ml water, bring to a boil.','Add the noodles and toss until the liquid is absorbed. Squeeze citrus on top.']},
+{id:'r-lumpia',name:'Lumpia Shanghai',servings:4,ing:[['Ground pork',500,'g'],['Spring roll wrappers',25,'pc'],['Carrots',1,'pc'],['Onion',1,'pc'],['Garlic',20,'g'],['Eggs',1,'pc'],['Black pepper',2,'g'],['Cooking oil',400,'ml']],
+ steps:['Mix the pork with grated carrot, chopped onion, garlic, egg and pepper.','Put one spoon of filling on a wrapper, roll tight and seal the edge with water.','Heat the oil to medium and fry the rolls in batches for 5 minutes until golden.','Drain on paper and serve with a sweet chili dip.']},
+{id:'r-arroz',name:'Arroz caldo',servings:4,ing:[['Rice',200,'g'],['Chicken thighs',600,'g'],['Ginger',40,'g'],['Garlic',30,'g'],['Onion',1,'pc'],['Fish sauce',30,'ml'],['Eggs',2,'pc'],['Spring onion',20,'g'],['Cooking oil',30,'ml']],
+ steps:['Fry the garlic, onion and ginger in oil. Add the chicken and fish sauce.','Add the rinsed rice and 1.5 litres of water.','Simmer 35 minutes, stirring now and then, until thick.','Boil the eggs for 8 minutes and halve them.','Serve topped with egg, spring onion and fried garlic.']},
+{id:'r-talong',name:'Tortang talong',servings:4,ing:[['Eggplant',4,'pc'],['Eggs',3,'pc'],['Tomatoes',1,'pc'],['Onion',1,'pc'],['Cooking oil',60,'ml']],
+ steps:['Grill or roast the eggplants until soft. Peel off the skin and keep the stem.','Flatten each eggplant gently with a fork.','Beat the eggs and dip each eggplant to coat.','Fry in oil 3 minutes each side until golden.','Serve with chopped tomato and onion.']},
+{id:'r-pinakbet',name:'Pinakbet',servings:4,ing:[['Pork belly',300,'g'],['Squash',300,'g'],['Eggplant',2,'pc'],['Okra',100,'g'],['Long green beans',150,'g'],['Bitter melon',150,'g'],['Tomatoes',2,'pc'],['Onion',1,'pc'],['Garlic',15,'g'],['Shrimp paste',30,'g'],['Cooking oil',15,'ml']],
+ steps:['Fry the pork belly until the fat melts and it turns golden.','Add garlic, onion and tomatoes, then the shrimp paste.','Add 150 ml water and the squash. Cook 5 minutes.','Add beans, eggplant, bitter melon and okra.','Cover and cook 10 minutes without stirring much. Serve with rice.']}
+];
+
+/* ---------- dish list: a sample list, refreshed from time to time ---------- */
+var CATALOG_VERSION='11 Dec 2026';
+var SL={B:'Breakfast',L:'Lunch',D:'Dinner'};
+function slug(t){return t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+var CATALOG=[];
+(function(){
+  var F=[['Chicken adobo','D','r-adobo'],['Pork adobo','D'],['Pork sinigang','D','r-sinigang'],['Shrimp sinigang','D'],['Chicken tinola','D','r-tinola'],['Chicken afritada','L','r-afritada'],['Pork menudo','L','r-menudo'],['Beef kaldereta','D'],['Beef mechado','D'],['Beef bistek Tagalog','L'],['Kare-kare','D'],['Pork sisig','L'],['Lechon kawali','L'],['Crispy pata','D'],['Bulalo','D'],['Beef nilaga','D'],['Dinuguan','L'],['Pinakbet','L','r-pinakbet'],['Tortang talong','L','r-talong'],['Ginisang munggo','D'],['Laing','L'],['Chopsuey','L'],['Pancit canton','L','r-pancit'],['Pancit bihon','L'],['Pancit palabok','L'],['Lumpia Shanghai','D','r-lumpia'],['Lumpiang sariwa','L'],['Arroz caldo','B','r-arroz'],['Lugaw','B'],['Goto','B'],['Champorado','B'],['Tapsilog','B'],['Longsilog','B'],['Tocilog','B'],['Bangsilog','B'],['Corned beef silog','B'],['Pandesal with scrambled eggs','B'],['Daing na bangus','L'],['Inihaw na liempo','D'],['Chicken inasal','L'],['Filipino fried chicken','L'],['Embutido','D'],['Paksiw na isda','L'],['Escabeche','D'],['Bicol express','D'],['Sizzling tofu','L'],['Ginataang kalabasa at sitaw','D'],['Filipino spaghetti','L'],['La Paz batchoy','L'],['Pork humba','D']];
+  var C=[['Yangzhou fried rice','L'],['Sweet and sour pork','D'],['Kung pao chicken','D'],['Mapo tofu','D'],['Beef and broccoli','D'],['Chicken congee','B'],['Pork siomai','L'],['Chow mein','L'],['Steamed fish with ginger','D'],['Egg foo young','L']];
+  var O=[['Butter chicken','D','Indian'],['Chicken biryani','L','Indian'],['Spaghetti carbonara','D','Italian'],['Margherita pizza','L','Italian'],['Chicken machboos','L','Qatari'],['Chicken shawarma','L','Middle Eastern'],['Shakshuka','B','Middle Eastern'],['Pad thai','D','Thai'],['Beef bibimbap','L','Korean'],['Chicken katsu curry','D','Japanese']];
+  F.forEach(function(x){CATALOG.push({id:'c-'+slug(x[0]),name:x[0],cu:'Filipino',slot:SL[x[1]],r:x[2]||null});});
+  C.forEach(function(x){CATALOG.push({id:'c-'+slug(x[0]),name:x[0],cu:'Chinese',slot:SL[x[1]],r:null});});
+  O.forEach(function(x){CATALOG.push({id:'c-'+slug(x[0]),name:x[0],cu:'Other',o:x[2],slot:SL[x[1]],r:null});});
+})();
+
+/* ---------- starter prices: rough Qatar estimates, Dec 2026 ---------- */
+var STARTER_DATE='2026-12-11',SM='Supermarket',FS='Filipino store',QDC='Pork shop (QDC)';
+var STARTER=[
+ ['Bay leaves','pc',[[20,3,SM]]],['Bell pepper','pc',[[1,1.25,SM]]],['Bitter melon','g',[[500,6,FS]]],
+ ['Black peppercorns','g',[[50,4.5,SM]]],['Black pepper','g',[[50,4,SM]]],['Cabbage','g',[[1000,3.5,SM]]],
+ ['Calamansi or lemon','pc',[[6,3.5,SM]]],['Carrots','pc',[[8,4.5,SM]]],['Chicken breast','g',[[1000,22,SM]]],
+ ['Chicken thighs','g',[[1000,16,SM],[2000,29,SM]]],['Cooking oil','ml',[[1500,12,SM],[5000,32,SM]]],
+ ['Eggplant','pc',[[1,1.25,SM]]],['Eggs','pc',[[15,10,SM],[30,18,SM]]],['Fish sauce','ml',[[750,7.5,FS]]],
+ ['Garlic','g',[[250,3.75,SM],[500,6,SM]]],['Ginger','g',[[500,5,SM]]],['Green papaya','g',[[1000,7,FS]]],
+ ['Ground pork','g',[[1000,38,QDC]]],['Long green beans','g',[[500,5.5,SM]]],['Okra','g',[[500,6,SM]]],
+ ['Onion','pc',[[8,3,SM]]],['Pancit canton noodles','g',[[454,8,FS]]],['Pork belly','g',[[1000,40,QDC]]],
+ ['Pork liver','g',[[1000,25,QDC]]],['Pork ribs','g',[[1000,36,QDC]]],['Pork shoulder','g',[[1000,34,QDC]]],
+ ['Potatoes','pc',[[7,4,SM]]],['Radish','g',[[1000,5,SM]]],['Rice','g',[[2000,14,SM],[5000,30,SM]]],
+ ['Shrimp paste','g',[[250,9,FS]]],['Sinigang soup mix','pc',[[1,2.5,FS]]],['Soy sauce','ml',[[385,4.5,SM],[1000,8.5,SM]]],
+ ['Spinach','g',[[250,4,SM]]],['Spring onion','g',[[100,1.5,SM]]],['Spring roll wrappers','pc',[[25,7.5,FS]]],
+ ['Squash','g',[[1000,5,SM]]],['Tomato sauce','ml',[[250,3.5,FS]]],['Tomatoes','pc',[[8,5,SM]]],
+ ['Vinegar','ml',[[1000,6,FS]]],['Water spinach','g',[[250,3.5,FS]]],
+ ['Toothbrush','pc',[[1,6,SM],[3,13.5,SM]]],['Bar soap','pc',[[1,3,SM],[6,14,SM]]],['Shampoo','pc',[[1,16,SM]]],
+ ['Hand wash','ml',[[300,7.5,SM],[1000,14,SM]]]
+];
+function addStarter(o){
+  var n=0;o.prices=o.prices||{};
+  STARTER.forEach(function(x){
+    var k=key(x[0])+'|'+x[1];if(o.prices[k])return;
+    o.prices[k]={name:x[0],fam:x[1],use:0,options:x[2].map(function(v){return {id:uid(),size:v[0],price:v[1],store:v[2],at:STARTER_DATE,est:true}})};n++;
+  });
+  return n;
+}
+
+/* ---------- state ---------- */
+var LS='weekly-budget-planner-v1';
+function sample(){
+  var t=today();
+  return {v:1,t:0,currency:'QAR',city:'Qatar',monthly:0,weekStart:iso(t),
+    recipes:JSON.parse(JSON.stringify(RECIPES)),
+    meals:[
+      {id:uid(),type:'cook',recipeId:'r-adobo',name:'Chicken adobo',day:iso(addDays(t,1)),slot:'Dinner',servings:4},
+      {id:uid(),type:'buy',name:'Pizza',day:iso(addDays(t,2)),slot:'Lunch',price:null}
+    ],
+    items:[
+      {id:uid(),name:'Toothbrush',amt:1,unit:'pc',repeat:false},
+      {id:uid(),name:'Bar soap',amt:2,unit:'pc',repeat:true},
+      {id:uid(),name:'Shampoo',amt:1,unit:'pc',repeat:true},
+      {id:uid(),name:'Hand wash',amt:150,unit:'ml',repeat:true}
+    ],
+    prices:{},checks:{},example:true};
+}
+var S=sample();
+try{var raw=localStorage.getItem(LS);if(raw){var o=JSON.parse(raw);if(o&&o.v===1)S=o;}}catch(e){}
+function norm(o){o.custom=o.custom||[];if(!o.starterV){addStarter(o);o.starterV=1;}return o;}
+S=norm(S);
+var status='local';
+var saveT=null,db=null,dbDoc=null;
+function touch(){S.t=Date.now();S.example=false;persist();}
+function persist(){
+  try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}
+  clearTimeout(saveT);saveT=setTimeout(flush,700);
+}
+function flush(){
+  if(!dbDoc||!S.t)return;
+  try{dbDoc.set({json:JSON.stringify(S),t:S.t}).then(function(){status='synced';}).catch(function(){status='local';});}catch(e){status='local';}
+}
+
+
+/* ---------- price log ---------- */
+function pk(name,fam){return key(name)+'|'+fam}
+function entry(k){return S.prices[k]||null}
+function useOpt(e){return e&&e.options.length?e.options[Math.min(e.use||0,e.options.length-1)]:null}
+function ucost(o){return o.price/o.size}
+var OLD_DAYS=90;
+function ageDays(at){if(!at)return null;return Math.round((today()-pISO(at))/864e5);}
+function isOld(o){var a=ageDays(o&&o.at);return a!=null&&a>OLD_DAYS;}
+function fmtDate(at){var d=pISO(at);return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear();}
+function ageText(o){if(!o||!o.at)return 'date not known';var a=ageDays(o.at);return (o.est?'estimate, ':'paid ')+(a<=0?'today':a<45?a+' day'+(a===1?'':'s')+' ago':Math.round(a/30)+' months ago');}
+function buyCost(m){return m.price==null?null:m.price*(m.qty||1);}
+function oldPrices(){var n=0,seen={};lines().foods.concat(lines().items).forEach(function(l){if(!seen[l.k]&&l.opt&&isOld(l.opt)){seen[l.k]=1;n++;}});return n;}
+
+/* ---------- planning maths ---------- */
+function recipe(id){return S.recipes.find(function(r){return r.id===id})}
+function weekLabel(){
+  var s=pISO(S.weekStart),e=addDays(s,6);
+  return s.getMonth()===e.getMonth()?MON[s.getMonth()]+' '+s.getDate()+'–'+e.getDate():MON[s.getMonth()]+' '+s.getDate()+'–'+MON[e.getMonth()]+' '+e.getDate();
+}
+function sortedMeals(){
+  return S.meals.slice().sort(function(a,b){return a.day<b.day?-1:a.day>b.day?1:SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot)});
+}
+function recipeCost(r,servings){
+  var f=servings/r.servings,total=0,unknown=0;
+  r.ing.forEach(function(g){
+    var o=useOpt(entry(pk(g[0],g[2])));
+    if(o)total+=g[1]*f*ucost(o);else unknown++;
+  });
+  return {cost:total,unknown:unknown};
+}
+function mealCost(m){
+  if(m.type==='buy'){var bc=buyCost(m);return {cost:bc||0,unknown:bc==null?1:0};}
+  var r=recipe(m.recipeId);if(!r)return {cost:m.price==null?0:m.price,unknown:m.price==null?1:0};
+  return recipeCost(r,m.servings);
+}
+function lines(){
+  var map={},foods=[],ready=[],items=[];
+  S.meals.forEach(function(m){
+    if(m.type==='buy'){ready.push(m);return;}
+    var r=recipe(m.recipeId);if(!r){ready.push(m);return;}
+    var f=m.servings/r.servings;
+    r.ing.forEach(function(g){
+      var k=pk(g[0],g[2]);
+      if(!map[k]){map[k]={id:k,kind:'food',name:g[0],unit:g[2],amt:0};foods.push(map[k]);}
+      map[k].amt+=g[1]*f;
+    });
+  });
+  S.items.forEach(function(it){items.push({id:it.id,kind:'item',itemId:it.id,name:it.name,unit:it.unit,amt:it.amt,repeat:it.repeat,k:pk(it.name,it.unit)});});
+  foods.concat(items).forEach(function(l){
+    l.k=l.k||l.id;
+    var o=useOpt(entry(l.k));
+    l.opt=o;l.cost=o?l.amt*ucost(o):null;
+  });
+  foods.sort(function(a,b){return a.name.localeCompare(b.name)});
+  return {foods:foods,ready:ready,items:items};
+}
+function totals(){
+  var L=lines(),total=0,unknown=0;
+  S.meals.forEach(function(m){
+    if(m.type==='buy'||!recipe(m.recipeId)){var c=m.type==='buy'?buyCost(m):m.price;if(c==null)unknown++;else total+=c;}
+  });
+  L.foods.concat(L.items).forEach(function(l){if(l.cost==null)unknown++;else total+=l.cost;});
+  var share=S.monthly>0?S.monthly*12/52:0;
+  return {total:total,unknown:unknown,share:share,L:L};
+}
+function bulkTips(){
+  var L=lines(),tips=[];
+  L.foods.concat(L.items).forEach(function(l){
+    var e=entry(l.k);if(!e||e.options.length<2)return;
+    var cur=useOpt(e),bi=0;
+    e.options.forEach(function(o,i){if(ucost(o)<ucost(e.options[bi]))bi=i;});
+    var best=e.options[bi];
+    if(best===cur||ucost(best)>=ucost(cur))return;
+    var monthly=l.kind==='item'&&l.repeat?l.amt*52/12:l.amt;
+    if(monthly<best.size*0.6)return;
+    var save=monthly*(ucost(cur)-ucost(best));
+    if(save<0.05)return;
+    tips.push({k:l.k,name:l.name,fam:l.unit,cur:cur,best:best,bi:bi,save:save,monthly:monthly});
+  });
+  return tips.sort(function(a,b){return b.save-a.save});
+}
+function cheaperMeals(){
+  var out=[];
+  S.meals.forEach(function(m){
+    if(m.type!=='cook')return;
+    var cur=mealCost(m);if(cur.unknown)return;
+    var best=null;
+    S.recipes.forEach(function(r){
+      if(r.id===m.recipeId)return;
+      var c=recipeCost(r,m.servings);
+      if(c.unknown)return;
+      if(!best||c.cost<best.c)best={r:r,c:c.cost};
+    });
+    if(best&&cur.cost-best.c>0.5)out.push({meal:m,alt:best.r,save:cur.cost-best.c,was:cur.cost,now:best.c});
+  });
+  return out.sort(function(a,b){return b.save-a.save});
+}
+
+function shopGroups(){
+  var L=lines(),g={},order=[];
+  function put(name,line,cost){
+    if(!g[name]){g[name]={name:name,lines:[],total:0,done:0,unknown:0};order.push(name);}
+    var x=g[name];x.lines.push(line);if(cost!=null)x.total+=cost;else x.unknown++;if(S.checks[line.id])x.done++;
+  }
+  L.foods.concat(L.items).forEach(function(l){put(l.opt&&l.opt.store?l.opt.store.trim():'',l,l.cost);});
+  L.ready.forEach(function(m){put('\u0001out',m,m.type==='buy'?buyCost(m):m.price);});
+  function rank(n){return n==='\u0001out'?2:n===''?1:0}
+  return order.map(function(k){return g[k]}).sort(function(a,b){return rank(a.name)-rank(b.name)||b.total-a.total});
+}
+function shopLabel(n){return n==='\u0001out'?'Eat out or order':n===''?'Shop not set':n}
+function breakdown(){
+  var L=lines(),b={cook:0,buy:0,items:0,nCook:0,nBuy:0};
+  L.foods.forEach(function(l){if(l.cost!=null)b.cook+=l.cost;});
+  L.items.forEach(function(l){if(l.cost!=null)b.items+=l.cost;});
+  S.meals.forEach(function(m){
+    if(m.type==='buy'){b.nBuy++;var c=buyCost(m);if(c!=null)b.buy+=c;}
+    else{b.nCook++;if(!recipe(m.recipeId)&&m.price!=null)b.cook+=m.price;}
+  });
+  return b;
+}
+
+/* ---------- views ---------- */
+var tab='plan';
+var TABS=[['plan','Plan','<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3"/>'],
+ ['budget','Budget','<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v8.5h8.5"/>'],
+ ['list','List','<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12.5l2.7 2.7L16 9.5"/>'],
+ ['summary','Summary','<path d="M5 20v-8M12 20V4M19 20v-5"/>'],
+ ['prices','Prices','<path d="M4 12.5V5.5a1.5 1.5 0 0 1 1.5-1.5h7a1.5 1.5 0 0 1 1.06.44l6 6a1.5 1.5 0 0 1 0 2.12l-7 7a1.5 1.5 0 0 1-2.12 0l-6-6A1.5 1.5 0 0 1 4 12.5z"/><circle cx="8.5" cy="8.5" r="1"/>']];
+function renderNav(){
+  $('#nav').innerHTML=TABS.map(function(t){
+    return '<a href="#'+t[0]+'" '+(tab===t[0]?'aria-current="page"':'')+'><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+t[2]+'</svg>'+t[1]+'</a>';
+  }).join('');
+}
+function gear(){return '<button class="iconbtn" data-a="settings" aria-label="Settings"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>';}
+function head(h,sub,extra){
+  return '<div class="head"><div class="t"><h1>'+esc(h)+'</h1>'+(sub||'')+'</div>'+(extra||'')+gear()+'</div>';
+}
+function weekSub(){
+  return '<div class="wk"><button class="iconbtn" data-a="wk" data-d="-7" aria-label="Previous week"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="sub">'+weekLabel()+'</span><button class="iconbtn" data-a="wk" data-d="7" aria-label="Next week"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button></div>';
+}
+function cur(){return esc(S.currency||'')}
+
+function viewPlan(){
+  var h=head('This week',weekSub());
+  var s0=pISO(S.weekStart),g='<div class="grid" role="group" aria-label="Week plan"><div></div>'+SLOTS.map(function(x){return '<div class="gh">'+x+'</div>'}).join('');
+  for(var i=0;i<7;i++){
+    var d=addDays(s0,i),dv=iso(d);
+    g+='<div class="gd"><span>'+DOW[d.getDay()]+'</span><b>'+d.getDate()+'</b></div>';
+    SLOTS.forEach(function(sl){
+      var ms=S.meals.filter(function(m){return m.day===dv&&m.slot===sl});
+      if(!ms.length)g+='<button class="cell empty" data-a="cell" data-day="'+dv+'" data-slot="'+sl+'" aria-label="Add a dish for '+DOW[d.getDay()]+' '+d.getDate()+', '+sl.toLowerCase()+'">+</button>';
+      else g+='<button class="cell" data-a="meal" data-id="'+ms[0].id+'"><span>'+esc(ms[0].name)+'</span><small>'+(ms[0].type==='buy'?'Buy':'Cook')+(ms.length>1?', +'+(ms.length-1)+' more':'')+'</small></button>';
+    });
+  }
+  g+='</div>';
+  var ih=S.items.length?'<div class="card">'+S.items.map(function(it){
+    return '<button class="row" data-a="item" data-id="'+it.id+'" style="justify-content:space-between;align-items:center"><span class="n" style="max-width:none">'+esc(it.name)+(it.repeat?' <small>weekly</small>':'')+'</span><span style="font-size:14px;color:var(--sec)">'+(it.unit==='pc'?'×'+trim(it.amt):fmtAmt(it.amt,it.unit))+'</span></button>';
+  }).join('')+'</div>':'<div class="empty">No everyday items yet.</div>';
+  return h+(S.example?'<p class="note" style="margin:-8px 0 20px">Example plan. Edit it, or clear it in Settings.</p>':'')+
+   '<div class="sec"><div class="lab"><span>Meals</span><span>Tap a slot to add</span></div>'+g+'</div>'+
+   '<div class="sec"><div class="lab">Everyday items</div>'+ih+'</div>'+
+   '<div class="stack"><button class="btn ghost" data-a="pick">Pick dishes from the list</button><button class="btn line" data-a="add">Add ready-made food or an item</button><button class="btn" data-a="goto" data-t="budget">Price my list</button></div>';
+}
+
+function viewBudget(){
+  var T=totals(),h=head('Budget','<span class="sub">'+weekLabel()+'</span>');
+  var set=T.share>0,left=T.share-T.total;
+  var mx=sliderMax(T);
+  var sum='<div class="sum stack"><div id="sumfig" class="stack">'+sumFig()+'</div>'+
+    '<div class="fld"><span>My monthly target ('+cur()+')</span><div style="display:flex;gap:12px;align-items:center"><input type="range" id="b-r" data-c="bud" min="0" max="'+mx+'" step="50" value="'+Math.min(mx,S.monthly||0)+'" aria-label="Monthly target slider"><input type="number" id="b-n" data-c="bud" min="0" step="1" inputmode="decimal" placeholder="Type" value="'+(S.monthly||'')+'" aria-label="Monthly target amount" style="width:112px;flex:none"></div></div></div>';
+  var old=oldPrices();
+  var warn=(old?'<div class="sec"><div class="split" style="align-items:center"><span class="old">'+old+' price'+(old===1?' is':'s are')+' over 3 months old. Prices go up, so check '+(old===1?'it':'them')+'.</span><button class="btn sm line" data-a="askweek">Ask Claude</button></div></div>':'')+(T.unknown?'<div class="sec"><div class="split" style="align-items:center"><span>'+T.unknown+' line'+(T.unknown===1?'':'s')+' without a price, not counted yet</span><button class="btn sm line" data-a="goto" data-t="prices">Add prices</button></div></div>':'');
+  var rows='';
+  sortedMeals().forEach(function(m){
+    var c=mealCost(m),noR=m.type==='cook'&&!recipe(m.recipeId);
+    var p=c.unknown&&!c.cost?'<span class="p none">'+(noR?'add ingredients':'no price')+'</span>':'<span class="p">'+money(c.cost)+(c.unknown?'+':'')+'</span>';
+    var inner='<span class="n">'+esc(m.name)+' <small>'+DOW[pISO(m.day).getDay()]+' '+m.slot.toLowerCase()+(m.type==='buy'?', buy'+((m.qty||1)>1?' ×'+m.qty:''):'')+'</small></span><span class="lead"></span>'+p;
+    rows+=noR||m.type==='buy'?'<button class="row" data-a="meal" data-id="'+m.id+'">'+inner+'</button>':'<div class="row">'+inner+'</div>';
+  });
+  S.items.forEach(function(it){
+    var l=lines().items.find(function(x){return x.itemId===it.id});
+    rows+='<div class="row"><span class="n">'+esc(it.name)+(it.unit==='pc'&&it.amt>1?' <small>×'+trim(it.amt)+'</small>':'')+'</span><span class="lead"></span>'+(l&&l.cost!=null?'<span class="p">'+money(l.cost)+'</span>':'<span class="p none">no price</span>')+'</div>';
+  });
+  var where='<div class="sec"><div class="lab">Where it goes</div>'+(rows?'<div class="card">'+rows+'</div>':'<div class="empty">Add meals or items in Plan.</div>')+'</div>';
+  var tips=bulkTips();
+  var tipH='';
+  if(tips.length){
+    tipH='<div class="sec"><div class="lab">Bulk tips</div><div>'+tips.map(function(t){
+      return '<div class="tip"><div class="split"><span style="font-weight:500;color:var(--tx)">'+esc(t.name)+', '+perLabel(t.fam)+'</span><span>Bulk saves</span></div>'+
+        '<div><div class="l"><span>'+esc(sizeLabel(t.cur,t.fam))+'</span><span class="lead"></span><span>'+money(perVal(ucost(t.cur),t.fam))+'</span></div><div class="l"><span>'+esc(sizeLabel(t.best,t.fam))+'</span><span class="lead"></span><b>'+money(perVal(ucost(t.best),t.fam))+'</b></div></div>'+
+        '<div class="foot"><span class="note">About '+money(t.save)+' less a month</span><button class="btn sm" data-a="bulk" data-k="'+esc(t.k)+'" data-i="'+t.bi+'">Switch</button></div></div>';
+    }).join('')+'</div></div>';
+  }
+  var fit='';
+  if(set&&left<0){
+    var cm=cheaperMeals(),lowers=[];
+    lines().items.forEach(function(l){if(l.unit==='pc'&&l.amt>1&&l.cost!=null)lowers.push(l);});
+    var ops='';
+    cm.slice(0,3).forEach(function(c){ops+='<div class="tip"><div style="font-size:15px;line-height:22px">Swap <b style="font-weight:500">'+esc(c.meal.name)+'</b> for <b style="font-weight:500">'+esc(c.alt.name)+'</b></div><div class="foot"><span class="note">Saves about '+money(c.save)+' ('+money(c.was)+' to '+money(c.now)+')</span><button class="btn sm" data-a="swapmeal" data-id="'+c.meal.id+'" data-r="'+c.alt.id+'">Swap</button></div></div>';});
+    lowers.slice(0,3).forEach(function(l){var s=l.cost/l.amt;ops+='<div class="tip"><div style="font-size:15px;line-height:22px">Buy one fewer <b style="font-weight:500">'+esc(l.name)+'</b></div><div class="foot"><span class="note">Saves about '+money(s)+'</span><button class="btn sm" data-a="fewer" data-id="'+l.itemId+'">Reduce</button></div></div>';});
+    fit='<div class="sec"><div class="lab"><span>To fit your budget</span><span class="over-t">Over by '+money(-left)+'</span></div>'+(ops?'<div>'+ops+'</div>':'<div class="empty">Try removing a meal in Plan, or add prices so I can find cheaper swaps.</div>')+'</div>';
+  }
+  return h+sum+warn+fit+tipH+where+'<button class="btn line" data-a="askweek">Check my week with Claude</button>';
+}
+function sliderMax(T){return Math.max(3000,Math.ceil((S.monthly||0)*1.5/500)*500,Math.ceil(T.total*52/12*1.5/500)*500);}
+function sumFig(){
+  var T=totals(),set=T.share>0,left=T.share-T.total,pct=set?Math.min(100,T.total/T.share*100):0;
+  return '<div><div class="split"><span>Weekly estimate</span><span>'+(set?'Weekly share '+money(T.share):'No target set')+'</span></div><div class="bigfig">'+money(T.total)+' <span style="font-size:15px;color:var(--sec);font-weight:400">'+cur()+'</span></div></div>'+
+    '<div class="bar'+(set&&left<0?' over':'')+'"><i style="width:'+pct+'%"></i></div>'+
+    '<div class="split"><span>'+(set?(left>=0?money(left)+' left this week':'<span class="over-t">Over by '+money(-left)+'</span>'):'Set a target below')+'</span><span>'+(set?'Monthly '+money(S.monthly):'')+'</span></div>';
+}
+function sizeLabel(o,fam){return fmtAmt(o.size,fam)+(o.store?' at '+o.store:'')+', '+money(o.price)}
+
+function viewList(){
+  var L=lines(),all=[],done=0;
+  function chk(id){return !!S.checks[id]}
+  function oldTag(o){return o&&isOld(o)?', <span class="old">old price</span>':''}
+  function wrap(id,name,sub,p){
+    all.push(id);if(chk(id))done++;
+    return '<label class="row'+(chk(id)?' done':'')+'"><input type="checkbox" data-c="chk" data-id="'+esc(id)+'"'+(chk(id)?' checked':'')+'><span class="grow"><span class="n">'+esc(name)+(sub?' <small>'+sub+'</small>':'')+'</span><span class="lead"></span>'+p+'</span></label>';
+  }
+  function pr(c){return c!=null?'<span class="p">'+money(c)+'</span>':'<span class="p mut">no price</span>'}
+  function foodRow(l){return wrap(l.id,l.name,fmtAmt(l.amt,l.unit)+oldTag(l.opt),pr(l.cost));}
+  function readyRow(m){var c=m.type==='buy'?buyCost(m):m.price;return wrap(m.id,m.name,DOW[pISO(m.day).getDay()]+' '+m.slot.toLowerCase()+(m.type==='buy'&&(m.qty||1)>1?', ×'+m.qty:'')+(m.type==='cook'?', needs ingredients':''),pr(c));}
+  function itemRow(l){var q=l.unit==='pc'?(l.amt>1?'×'+trim(l.amt):''):fmtAmt(l.amt,l.unit);return wrap(l.id,l.name,q+(q?oldTag(l.opt):oldTag(l.opt).replace(', ','')),pr(l.cost));}
+  function anyRow(x){return x.kind==='food'?foodRow(x):x.kind==='item'?itemRow(x):readyRow(x);}
+  function grp(title,arr,render,right){
+    if(!arr.length)return '';
+    return '<div class="sec"><div class="lab"><span>'+title+'</span>'+(right?'<span>'+right+'</span>':'')+'</div><div class="card">'+arr.map(render).join('')+'</div></div>';
+  }
+  var by=S.listBy||'shop',body='';
+  if(by==='shop'){
+    shopGroups().forEach(function(g){body+=grp(esc(shopLabel(g.name)),g.lines,anyRow,money(g.total)+(g.unknown?'+':''));});
+    if(shopGroups().some(function(g){return g.name===''}))body+='<p class="note" style="margin:-8px 0 24px">Items without a shop get one when you scan a receipt, or add it in Prices.</p>';
+  }else body=grp('Groceries',L.foods,foodRow)+grp('Ready to eat',L.ready,readyRow)+grp('Everyday items',L.items,itemRow);
+  var pct=all.length?done/all.length*100:0;
+  var sub='<span class="sub">'+weekLabel()+', '+done+' of '+all.length+' done</span>';
+  var seg='<div class="seg" style="margin-bottom:20px"><button data-a="listby" data-v="shop" aria-pressed="'+(by==='shop')+'">By shop</button><button data-a="listby" data-v="type" aria-pressed="'+(by!=='shop')+'">By type</button></div>';
+  var scan='<div class="sec"><button class="btn" data-a="scan">Scan a receipt</button><input type="file" accept="image/*" id="rcpt" class="hide" data-c="rcpt"><p class="note" style="margin:8px 0 0">Take or upload a photo of your receipt. The app reads prices, date and shop on your phone. You check them before saving.</p></div>';
+  return head('Shopping list',sub)+(all.length?'<div class="bar" style="margin-bottom:20px"><i style="width:'+pct+'%"></i></div>':'')+scan+
+    (all.length?seg:'')+(body||'<div class="empty">Nothing to buy yet. Add meals or items in Plan.</div>')+
+    '<div class="stack"><button class="btn line" data-a="pdf">Download plan as PDF</button><button class="btn line" data-a="copylist">Copy list as text</button></div>';
+}
+
+function viewSummary(){
+  var T=totals(),b=breakdown(),set=T.share>0,left=T.share-T.total;
+  var L=T.L,all=L.foods.length+L.items.length+L.ready.length,done=0;
+  L.foods.concat(L.items).concat(L.ready).forEach(function(x){if(S.checks[x.id])done++;});
+  var h=head('Summary',weekSub());
+  var top='<div class="sum stack">'+sumFig()+'</div>';
+  function kv(a,b2){return '<div class="kv"><span>'+a+'</span><span>'+b2+'</span></div>'}
+  var spend='<div class="sec"><div class="lab">Where the money goes</div><div class="card" style="padding:8px 16px">'+
+    kv('Groceries to cook ('+b.nCook+' meal'+(b.nCook===1?'':'s')+')',money(b.cook))+
+    kv('Food to buy ('+b.nBuy+' meal'+(b.nBuy===1?'':'s')+')',money(b.buy))+
+    kv('Everyday items',money(b.items))+
+    (T.unknown?kv('<span class="old">Lines with no price</span>','<span class="old">'+T.unknown+'</span>'):'')+'</div></div>';
+  var shops=shopGroups().map(function(g){return kv(esc(shopLabel(g.name))+' <small style="color:var(--mut)">'+g.done+' of '+g.lines.length+' bought</small>',money(g.total)+(g.unknown?'+':''));}).join('');
+  var shopH='<div class="sec"><div class="lab"><span>Where to buy</span><button class="btn sm line" data-a="goto" data-t="list">Open list</button></div>'+(shops?'<div class="card" style="padding:8px 16px">'+shops+'</div>':'<div class="empty">Nothing to buy yet.</div>')+'</div>';
+  var old=oldPrices();
+  var prog='<div class="sec"><div class="lab">Progress</div><div class="card" style="padding:8px 16px">'+kv('Shopping done',done+' of '+all)+kv('Monthly target',set?money(S.monthly)+' '+cur():'not set')+kv('Prices over 3 months old',old?'<span class="old">'+old+'</span>':'none')+'</div></div>';
+  return h+top+'<div class="sec"><button class="btn" data-a="askweek">Check my week with Claude</button><p class="note" style="margin:8px 0 0">Claude checks if the week fits your budget and updates prices, in one go.</p></div>'+spend+shopH+prog+'<div class="stack"><button class="btn line" data-a="pdf">Download plan as PDF</button><button class="btn line" data-a="goto" data-t="budget">Change target</button></div>';
+}
+
+function allPriceKeys(){
+  var L=lines(),seen={},out=[];
+  L.foods.concat(L.items).forEach(function(l){if(!seen[l.k]){seen[l.k]=1;out.push({k:l.k,name:l.name,fam:l.unit,inPlan:true});}});
+  Object.keys(S.prices).forEach(function(k){if(!seen[k]){seen[k]=1;var e=S.prices[k];out.push({k:k,name:e.name,fam:e.fam,inPlan:false});}});
+  return out;
+}
+function viewPrices(){
+  var ks=allPriceKeys();
+  var need=ks.filter(function(x){return x.inPlan&&!useOpt(entry(x.k))});
+  var have=ks.filter(function(x){return useOpt(entry(x.k))});
+  function row(x,miss){
+    var e=entry(x.k),o=useOpt(e);
+    var p=miss?'<span class="p none">Add price</span>':'<span class="p">'+money(perVal(ucost(o),x.fam))+' <small style="color:var(--mut);font-weight:400">'+perLabel(x.fam)+'</small></span>';
+    var sub=!miss?' <small>'+(e.options.length>1?e.options.length+' sizes, ':'')+(isOld(o)?'<span class="old">'+ageText(o)+'</span>':ageText(o))+(trend(o)?', '+trend(o):'')+'</small>':'';
+    return '<button class="row" data-a="price" data-k="'+esc(x.k)+'" data-name="'+esc(x.name.toLowerCase())+'"><span class="n">'+esc(x.name)+sub+'</span><span class="lead"></span>'+p+'</button>';
+  }
+  var h=head('Price log','<span class="sub">What you paid. Starter prices are rough estimates until you scan a receipt.</span>');
+  return h+
+   '<div class="sec"><div class="fld"><span>Find an item</span><input type="text" id="q" placeholder="Search"></div></div>'+
+   (need.length?'<div class="sec" id="need"><div class="lab"><span>Needs a price</span><span>'+need.length+'</span></div><div class="card">'+need.map(function(x){return row(x,true)}).join('')+'</div></div>':'')+
+   '<div class="sec" id="have"><div class="lab"><span>Logged prices</span><span>'+have.length+'</span></div>'+(have.length?'<div class="card">'+have.map(function(x){return row(x,false)}).join('')+'</div>':'<div class="empty">No prices yet. Tap an item above to add what you paid.</div>')+'</div>'+
+   '<button class="btn ghost" data-a="newprice">Add another item</button>';
+}
+function render(){
+  renderNav();
+  var v={plan:viewPlan,budget:viewBudget,list:viewList,summary:viewSummary,prices:viewPrices}[tab]||viewPlan;
+  var y=window.scrollY;
+  $('#view').innerHTML=v();
+  window.scrollTo(0,y);
+}
+function route(){
+  var h=(location.hash||'').replace('#','');
+  tab=['plan','budget','list','summary','prices'].indexOf(h)>=0?h:'plan';
+  render();
+}
+
+/* ---------- sheets ---------- */
+var sheet=null;
+function openSheet(html){
+  sheet=true;
+  $('#sheet').innerHTML='<div class="ov" data-a="ovclose"><div class="sheet" role="dialog" aria-modal="true" aria-label="Details">'+html+'</div></div>';
+  var f=$('#sheet input[type=text],#sheet select,#sheet textarea');
+  if(f&&window.matchMedia('(min-width:640px)').matches)f.focus();
+}
+function closeSheet(){sheet=null;$('#sheet').innerHTML='';render();}
+function shead(t){return '<div class="shead"><h2>'+esc(t)+'</h2><button class="iconbtn" data-a="close" aria-label="Close"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';}
+function toast(t){var e=$('#toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.add('hide')},3200);}
+function dayOptions(sel){
+  var s=pISO(S.weekStart),o='';
+  for(var i=0;i<7;i++){var d=addDays(s,i),v=iso(d);o+='<option value="'+v+'"'+(v===sel?' selected':'')+'>'+DOW[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]+'</option>';}
+  return o;
+}
+function slotOptions(sel){return SLOTS.map(function(s){return '<option'+(s===sel?' selected':'')+'>'+s+'</option>'}).join('');}
+function val(id){var e=document.getElementById(id);return e?e.value:''}
+
+function sheetAdd(){
+  openSheet(shead('Add to this week')+'<div class="stack"><button class="btn line" data-a="pick">Pick dishes from the list</button><button class="btn line" data-a="addbuy">Ready-made food to buy</button><button class="btn line" data-a="additem">Everyday item</button></div>');
+}
+var picks=[],pickTarget=null,pickMode='cook';
+function dishRow(d){
+  return '<button class="row dish" data-a="tog" data-id="'+esc(d.id)+'" data-cu="'+esc(d.cu)+'" data-name="'+esc(d.name.toLowerCase())+'" aria-pressed="false"><span class="chk" aria-hidden="true"></span><span style="flex:1;padding:10px 0;display:flex;flex-direction:column;min-width:0"><span style="font-size:15px;line-height:20px">'+esc(d.name)+'</span><small style="color:var(--mut);font-size:13px;line-height:18px">'+esc((d.o||d.cu)+', usually '+d.slot.toLowerCase()+(d.r?', recipe included':''))+'</small></span></button>';
+}
+function sheetPick(target,pre){
+  picks=pre?[pre]:[];pickTarget=target||null;
+  openSheet(shead('Pick dishes')+'<div class="stack">'+
+   '<div class="seg" id="pm" role="group" aria-label="Cook or buy">'+[['cook','I will cook'],['buy','I will buy']].map(function(x){return '<button data-a="pmode" data-v="'+x[0]+'" aria-pressed="'+(pickMode===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>'+
+   '<div class="seg" id="seg">'+['All','Filipino','Chinese','Other'].map(function(c,i){return '<button data-a="cuis" data-cu="'+c+'" aria-pressed="'+(i===0)+'">'+c+'</button>'}).join('')+'</div>'+
+   '<input type="text" id="dq" placeholder="Search dishes" aria-label="Search dishes">'+
+   '<div class="card dl" id="dl">'+dishes().map(dishRow).join('')+'</div>'+
+   '<p class="note" style="margin:0">'+dishes().length+' dishes. Sample list, version '+CATALOG_VERSION+'. You can add your own below.</p>'+
+   '<button class="btn line" data-a="newdish">Add a dish to the list</button>'+
+   '<div class="foot-s"><button class="btn" data-a="addpicks" id="pickbtn" disabled>Choose dishes</button></div></div>');
+  if(pre){var b=document.querySelector('.dish[data-id="'+pre+'"]');if(b)b.setAttribute('aria-pressed','true');updPick();}
+}
+function updPick(){
+  var b=document.getElementById('pickbtn');if(!b)return;
+  b.disabled=!picks.length;
+  b.textContent=picks.length?'Add '+picks.length+(picks.length===1?' dish':' dishes')+' to my week':'Choose dishes';
+}
+function filterDishes(){
+  var on=document.querySelector('#seg [aria-pressed=true]'),cu=on?on.dataset.cu:'All',q=(val('dq')||'').trim().toLowerCase();
+  document.querySelectorAll('.dish').forEach(function(r){
+    r.classList.toggle('hide',(cu!=='All'&&r.dataset.cu!==cu)||(q&&r.dataset.name.indexOf(q)<0));
+  });
+}
+function dishes(){return CATALOG.concat(S.custom||[])}
+function freeDay(slot){
+  var s=pISO(S.weekStart);
+  for(var i=1;i<=7;i++){var d=iso(addDays(s,i%7));if(!S.meals.some(function(m){return m.day===d&&m.slot===slot}))return d;}
+  return iso(addDays(s,1));
+}
+function sheetArrange(ids){
+  openSheet(shead('Arrange your picks')+'<p class="note" style="margin:0">Choose the day and meal for each dish. You can change these later.</p><div class="stack">'+
+   ids.map(function(id){
+     var m=S.meals.find(function(x){return x.id===id});if(!m)return '';
+     return '<div class="fld"><span style="color:var(--tx);font-size:15px;font-weight:500">'+esc(m.name)+'</span><select data-c="mtype" data-id="'+m.id+'" aria-label="Cook or buy '+esc(m.name)+'"><option value="cook"'+(m.type==='cook'?' selected':'')+'>Cook at home</option><option value="buy"'+(m.type==='buy'?' selected':'')+'>Buy it</option></select><div class="two"><select data-c="mday" data-id="'+m.id+'" aria-label="Day for '+esc(m.name)+'">'+dayOptions(m.day)+'</select><select data-c="mslot" data-id="'+m.id+'" aria-label="Meal for '+esc(m.name)+'">'+slotOptions(m.slot)+'</select></div></div>';
+   }).join('')+'<button class="btn" data-a="close">Done</button></div>');
+}
+function sheetNewDish(){
+  openSheet(shead('Add a dish')+'<div class="stack"><div class="fld"><span>Name</span><input type="text" id="f-name" placeholder="Fish sinigang"></div>'+
+   '<div class="two"><div class="fld"><span>Cuisine</span><select id="f-cu"><option>Filipino</option><option>Chinese</option><option>Other</option></select></div><div class="fld"><span>Usually for</span><select id="f-s">'+slotOptions('Dinner')+'</select></div></div>'+
+   '<button class="btn" data-a="savedish">Add to the list</button></div>');
+}
+
+function sheetBuy(){
+  var d=iso(addDays(pISO(S.weekStart),2));
+  openSheet(shead('Buy ready-made food')+'<div class="stack">'+
+   '<div class="fld"><span>What</span><input type="text" id="f-name" placeholder="Pizza"></div>'+
+   '<div class="two"><div class="fld"><span>Day</span><select id="f-d">'+dayOptions(d)+'</select></div><div class="fld"><span>Meal</span><select id="f-s">'+slotOptions('Lunch')+'</select></div></div>'+
+   '<div class="fld"><span>Price, if you know it ('+cur()+')</span><input type="number" id="f-p" step="0.01" min="0" inputmode="decimal"></div>'+
+   '<button class="btn" data-a="savebuy">Add meal</button></div>');
+}
+function sheetItem(id){
+  var it=id?S.items.find(function(x){return x.id===id}):null;
+  var d=dispSize(it?it.amt:1,it?it.unit:'pc');
+  openSheet(shead(it?'Edit item':'Everyday item')+'<div class="stack" data-id="'+(it?it.id:'')+'">'+
+   '<div class="fld"><span>Name</span><input type="text" id="f-name" value="'+esc(it?it.name:'')+'" placeholder="Hand wash"></div>'+
+   '<div class="two"><div class="fld"><span>How much this week</span><input type="number" id="f-n" step="any" min="0" value="'+d.n+'" inputmode="decimal"></div><div class="fld"><span>Unit</span><select id="f-u">'+['pc','g','kg','ml','l'].map(function(u){return '<option value="'+u+'"'+(u===d.u?' selected':'')+'>'+(u==='pc'?'pieces':u==='l'?'L':u)+'</option>'}).join('')+'</select></div></div>'+
+   '<label style="display:flex;gap:12px;align-items:center;min-height:44px"><input type="checkbox" id="f-rep"'+(it&&it.repeat?' checked':'')+'><span>Needed every week</span></label>'+
+   '<button class="btn" data-a="saveitem" data-id="'+(it?it.id:'')+'">'+(it?'Save':'Add item')+'</button>'+(it?'<button class="btn warn" data-a="delitem" data-id="'+it.id+'">Remove</button>':'')+'</div>');
+}
+function sheetMeal(id){
+  var m=S.meals.find(function(x){return x.id===id});if(!m)return;
+  var r=m.type==='cook'?recipe(m.recipeId):null;
+  var h=shead(m.name)+'<div class="stack">'+
+    '<div class="seg" role="group" aria-label="Cook or buy"><button data-a="mtype" data-id="'+m.id+'" data-v="cook" aria-pressed="'+(m.type==='cook')+'">Cook at home</button><button data-a="mtype" data-id="'+m.id+'" data-v="buy" aria-pressed="'+(m.type==='buy')+'">Buy it</button></div>'+
+    '<div class="two"><div class="fld"><span>Day</span><select id="f-d" data-c="mday" data-id="'+m.id+'">'+dayOptions(m.day)+'</select></div><div class="fld"><span>Meal</span><select id="f-s" data-c="mslot" data-id="'+m.id+'">'+slotOptions(m.slot)+'</select></div></div>';
+  var maps='<a class="lnk" href="https://www.google.com/maps/search/'+encodeURIComponent(m.name+' restaurant near me')+'" target="_blank" rel="noopener">Find '+esc(m.name)+' nearby on Maps</a>';
+  if(m.type==='buy'){
+    var q=m.qty||1,rg=m.range;
+    h+='<div class="sec" style="margin:0"><div class="lab">Usual price per order</div>'+
+      (checking[m.id]?'<p class="est" style="margin:0">Checking prices in '+esc(S.city||'your area')+'…</p>':
+       rg?'<div class="bigfig" style="font-size:28px;line-height:36px">'+money(rg.lo)+' – '+money(rg.hi)+' <span style="font-size:15px;color:var(--sec);font-weight:400">'+cur()+'</span></div><p class="est" style="margin:4px 0 0">'+(rg.where?esc(rg.where)+'. ':'')+'Estimate from '+fmtDate(rg.at)+'. Not a live menu price, so check the app or shop.</p>':
+       '<p class="est" style="margin:0">'+'No price yet. Type the price you see, or use "Check my week with Claude" on Summary.'+'</p>')+'</div>'+
+      (SAMPLE&&!checking[m.id]?'<button class="btn line" data-a="estmeal" data-id="'+m.id+'">'+(rg?'Check price again':'Check usual price')+'</button>':'')+
+      '<div class="two"><div class="fld"><span>Price per order ('+cur()+')</span><input type="number" id="f-p" step="0.01" min="0" inputmode="decimal" value="'+(m.price==null?'':m.price)+'" data-c="mprice" data-id="'+m.id+'"></div>'+
+      '<div class="fld"><span>Orders</span><div class="stepper"><button data-a="qty" data-id="'+m.id+'" data-d="-1" aria-label="Fewer orders">−</button><span>'+q+'</span><button data-a="qty" data-id="'+m.id+'" data-d="1" aria-label="More orders">+</button></div></div></div>'+
+      (m.price!=null?'<div class="kv"><span>This meal</span><b style="font-weight:600">'+money(buyCost(m))+' '+cur()+'</b></div>':'')+maps;
+  }else if(!r){
+    h+='<div class="fld"><span>Price, if you know it ('+cur()+')</span><input type="number" id="f-p" step="0.01" min="0" inputmode="decimal" value="'+(m.price==null?'':m.price)+'" data-c="mprice" data-id="'+m.id+'"></div>'+
+      '<p class="note" style="margin:0">This dish has no ingredients yet. Add them to price it from your log and build the shopping list.</p><button class="btn line" data-a="newrecipe" data-m="'+m.id+'">Add ingredients and steps</button>';
+  }else{
+    var f=m.servings/r.servings;
+    h+='<div class="fld"><span>Servings</span><div class="stepper"><button data-a="srv" data-id="'+m.id+'" data-d="-1" aria-label="Fewer servings">−</button><span>'+m.servings+'</span><button data-a="srv" data-id="'+m.id+'" data-d="1" aria-label="More servings">+</button></div></div>'+
+     '<div class="lab">Ingredients</div><div class="card">'+r.ing.map(function(g){
+        var o=useOpt(entry(pk(g[0],g[2])));
+        return '<div class="row"><span class="n">'+esc(g[0])+' <small>'+fmtAmt(g[1]*f,g[2])+'</small></span><span class="lead"></span>'+(o?'<span class="p">'+money(g[1]*f*ucost(o))+'</span>':'<span class="p mut">no price</span>')+'</div>';
+      }).join('')+'</div>'+
+     '<div class="lab">How to cook it</div><ol class="steps">'+r.steps.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ol>'+
+     '<button class="btn line" data-a="editrecipe" data-r="'+r.id+'">Edit recipe</button>';
+  }
+  h+='<button class="btn warn" data-a="delmeal" data-id="'+m.id+'">Remove from plan</button><button class="btn" data-a="close">Done</button></div>';
+  openSheet(h);sheetMealId=m.id;
+}
+
+/* ---------- Claude: price checks and receipts ---------- */
+var SAMPLE=null,checking={},sheetMealId=null,estQ=Promise.resolve();
+function aiErr(e,what){toast(e&&e.code==='rate_limited'?'Too many checks at once. Try again in a minute.':e&&e.code==='not_granted'?'Price checks were not allowed.':'Could not '+what+'. You can type it instead.');}
+function num(x){var n=parseFloat(x);return isFinite(n)&&n>=0?n:null;}
+function estimateMeal(id){
+  if(!SAMPLE){toast('Price check is not available here.');return estQ;}
+  checking[id]=true;refreshMeal(id);
+  estQ=estQ.then(function(){
+    var m=S.meals.find(function(x){return x.id===id});if(!m)return;
+    return SAMPLE.json('You estimate takeaway and delivery food prices. Dish: "'+m.name+'". Place: '+(S.city||'Qatar')+'. Currency: '+(S.currency||'QAR')+'. Today is '+iso(today())+'. Give the usual price of ONE order (one portion for one person) at ordinary nearby restaurants, cafeterias and delivery apps there. Reply with JSON only: {"low":number,"high":number,"typical":number,"where":"one short sentence on the kind of place that usually sells it, no brand names"}',{modelTier:'quick'})
+    .then(function(r){
+      var m2=S.meals.find(function(x){return x.id===id});if(!m2)return;
+      var lo=num(r&&r.low),hi=num(r&&r.high),ty=num(r&&r.typical);
+      if(lo==null||hi==null){toast('No clear price came back. Type it instead.');return;}
+      if(hi<lo){var t=lo;lo=hi;hi=t;}
+      if(ty==null||ty<lo||ty>hi)ty=(lo+hi)/2;
+      m2.range={lo:lo,hi:hi,at:iso(today()),where:String(r.where||'').slice(0,160)};
+      if(m2.price==null)m2.price=Math.round(ty*100)/100;
+      touch();
+    },function(e){aiErr(e,'check the price');});
+  }).then(function(){delete checking[id];refreshMeal(id);},function(){delete checking[id];refreshMeal(id);});
+  return estQ;
+}
+function refreshMeal(id){if(sheet&&sheetMealId===id&&document.querySelector('[data-a=delmeal][data-id="'+id+'"]'))sheetMeal(id);else if(!sheet)render();}
+
+function shrink(file){
+  return new Promise(function(res){
+    var img=new Image(),u=URL.createObjectURL(file),done=false;
+    setTimeout(function(){if(!done){done=true;res(file);}},6000);
+    img.onload=function(){
+      var s=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');
+      c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+      c.toBlob(function(b){if(!done){done=true;res(b||file);}},'image/jpeg',0.85);
+    };
+    img.onerror=function(){URL.revokeObjectURL(u);if(!done){done=true;res(file);}};
+    img.src=u;
+  });
+}
+var R=null;
+function knownNames(){var seen={},out=[];allPriceKeys().forEach(function(x){var n=x.name.trim();if(n&&!seen[n.toLowerCase()]){seen[n.toLowerCase()]=1;out.push(n);}});return out.slice(0,200);}
+function scanReceipt(file){
+  if(!SAMPLE){ocrReceipt(file);return;}
+  openSheet(shead('Reading your receipt')+'<p class="est" style="margin:0">Reading prices, date and shop. This takes a few seconds.</p>');
+  var names=knownNames();
+  Promise.all([shrink(file),SAMPLE.limits?SAMPLE.limits():{images:true}]).then(function(a){
+    if(a[1]&&a[1].images===false)throw {code:'no_images'};
+    return SAMPLE.json('Read this shopping receipt photo. Currency: '+(S.currency||'QAR')+'. Names already in my price log: '+JSON.stringify(names)+'.\nReply with JSON only:\n{"shop":string|null,"date":"YYYY-MM-DD"|null,"items":[{"name":string,"match":string|null,"size":number,"unit":"g"|"kg"|"ml"|"l"|"pc","qty":number,"price":number}]}\nRules: name is a short plain English product name, like "Hand wash". match is the name from my list that is the same product, otherwise null. size and unit are the pack size printed on the line, like 500 g or 1 l; if none is shown use 1 and "pc". qty is how many packs were bought. price is the price of ONE pack after any line discount. Skip totals, tax, bags, deposits, payment and change lines. If the photo is not a receipt, reply {"shop":null,"date":null,"items":[]}.',{images:[a[0]]});
+  }).then(function(r){
+    var items=(r&&Array.isArray(r.items)?r.items:[]).map(function(x){
+      var u=['g','kg','ml','l','pc'].indexOf(x.unit)>=0?x.unit:'pc',n=(x.match&&names.indexOf(x.match)>=0)?x.match:String(x.name||'').trim();
+      return {on:!!n&&num(x.price)!=null,name:n.slice(0,60),size:num(x.size)||1,unit:u,price:num(x.price)};
+    }).filter(function(x){return x.name});
+    var d=r&&/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')?r.date:iso(today());
+    if(d>iso(today()))d=iso(today());
+    R={shop:String(r&&r.shop||'').trim().slice(0,40),date:d,rows:items};
+    if(!items.length){openSheet(shead('No prices found')+'<p class="note" style="margin:0">I could not read any items. Try a sharper, flat photo in good light.</p><button class="btn" data-a="scan">Try another photo</button><input type="file" accept="image/*" id="rcpt" class="hide" data-c="rcpt">');return;}
+    drawReceipt();
+  }).catch(function(e){
+    closeSheet();
+    if(e&&e.code==='no_images')toast('Photos cannot be read here. Add prices in Prices instead.');else aiErr(e,'read the receipt');
+  });
+}
+function drawReceipt(){
+  var h=shead('Check your receipt')+'<div class="stack"><p class="note" style="margin:0">'+(R.free?'Read on your phone, so check each line. ':'')+'Photos can be misread. Fix anything wrong, untick lines you do not want, then save.</p>'+
+   '<div class="two"><div class="fld"><span>Shop</span><input type="text" id="r-shop" value="'+esc(R.shop)+'" placeholder="Shop name"></div><div class="fld"><span>Date</span><input type="date" id="r-date" value="'+esc(R.date)+'" max="'+iso(today())+'"></div></div>';
+  R.rows.forEach(function(x,i){
+    h+='<div class="stack" style="padding:12px 0;border-top:1px solid var(--hl);gap:8px"><label style="display:flex;gap:12px;align-items:center;min-height:44px"><input type="checkbox" id="r-on-'+i+'"'+(x.on?' checked':'')+'><input type="text" id="r-name-'+i+'" value="'+esc(x.name)+'" aria-label="Item name" style="flex:1"></label>'+
+     '<div class="three"><div class="fld"><span>Size</span><input type="number" id="r-size-'+i+'" step="any" min="0" value="'+trim(x.size)+'" inputmode="decimal"></div>'+
+     '<div class="fld"><span>Unit</span><select id="r-u-'+i+'">'+['pc','g','kg','ml','l'].map(function(u){return '<option value="'+u+'"'+(u===x.unit?' selected':'')+'>'+(u==='pc'?'pcs':u==='l'?'L':u)+'</option>'}).join('')+'</select></div>'+
+     '<div class="fld"><span>Price</span><input type="number" id="r-price-'+i+'" step="0.01" min="0" value="'+(x.price==null?'':x.price)+'" inputmode="decimal"></div></div></div>';
+  });
+  h+='<button class="btn" data-a="saverc">Save prices</button></div>';
+  openSheet(h);
+}
+function readReceipt(){
+  R.shop=val('r-shop').trim();R.date=val('r-date')||iso(today());
+  R.rows.forEach(function(x,i){var c=document.getElementById('r-on-'+i);x.on=c&&c.checked;x.name=val('r-name-'+i).trim();x.size=parseFloat(val('r-size-'+i));x.unit=val('r-u-'+i);x.price=num(val('r-price-'+i));});
+}
+
+function upsertPrice(name,size,unit,price,store,date,est){
+  var b=toBase(size,unit),k=pk(name,b.unit),e=S.prices[k];
+  var o={id:uid(),size:b.amt,price:price,store:store||'',at:date,est:!!est};
+  if(!e){S.prices[k]={name:name,fam:b.unit,use:0,options:[o]};return k;}
+  var same=function(p){return Math.abs(p.size-b.amt)<1e-9};
+  var i=e.options.findIndex(function(p){return same(p)&&(est?(p.est||!store||key(p.store||'')===key(store)):key(p.store||'')===key(store||''))});
+  if(i<0&&!est)i=e.options.findIndex(function(p){return same(p)&&p.est});
+  var cur0=useOpt(e);
+  if(i>=0){
+    var p=e.options[i];
+    if(!p.at||p.at<=date){
+      if(!p.est&&p.at&&p.price!==price){p.hist=(p.hist||[]).concat([{p:p.price,at:p.at}]).slice(-12);}
+      p.price=price;p.at=date;p.est=!!est;if(store&&!est)p.store=store;
+    }
+  }else{e.options.push(o);i=e.options.length-1;}
+  if(cur0&&(cur0.est||same(cur0)))e.use=i;
+  return k;
+}
+function trend(o){
+  if(!o||!o.hist||!o.hist.length||o.est)return '';
+  var h=o.hist[0],ch=(o.price-h.p)/h.p*100;
+  if(Math.abs(ch)<3)return '';
+  var d=pISO(h.at);return (ch>0?'up ':'down ')+Math.round(Math.abs(ch))+'% since '+MON[d.getMonth()]+(d.getFullYear()!==today().getFullYear()?' '+d.getFullYear():'');
+}
+
+/* ---------- free receipt reader (runs on the phone) ---------- */
+var tessP=null;
+function loadTess(){
+  if(window.Tesseract)return Promise.resolve();
+  if(tessP)return tessP;
+  tessP=new Promise(function(res,rej){var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=res;sc.onerror=function(){tessP=null;rej()};document.head.appendChild(sc);});
+  return tessP;
+}
+var SKIP=/total|subtotal|sub-total|vat|tax|cash|change|card|visa|master|balance|discount|saving|amount|tender|paid|round|points|loyalty|invoice|tel|phone|receipt|thank/i;
+function titleCase(t){return t.toLowerCase().replace(/\b[a-z]/g,function(c){return c.toUpperCase()})}
+function parseReceipt(text){
+  var lines=text.split(/\n/).map(function(l){return l.replace(/\s+/g,' ').trim()}).filter(Boolean);
+  var names=knownNames(),shop='',date=iso(today()),rows=[];
+  for(var a=0;a<Math.min(4,lines.length);a++){if(/[A-Za-z]{3,}/.test(lines[a])&&!/\d{3,}/.test(lines[a])){shop=titleCase(lines[a]).slice(0,40);break;}}
+  lines.forEach(function(l){
+    var dm=l.match(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})\b/)||null,ym=l.match(/\b(20\d\d)-(\d\d)-(\d\d)\b/);
+    if(ym)date=ym[1]+'-'+ym[2]+'-'+ym[3];
+    else if(dm){var y=+dm[3];if(y<100)y+=2000;var d=+dm[1],m=+dm[2];if(m>=1&&m<=12&&d>=1&&d<=31&&y>2000)date=y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');}
+  });
+  if(date>iso(today()))date=iso(today());
+  lines.forEach(function(l){
+    if(SKIP.test(l))return;
+    var m=l.match(/^(.*?[A-Za-z]{2,}.*?)\s+(\d{1,4}[.,]\d{2})\s*[A-Za-z]?$/);if(!m)return;
+    var nm=m[1],price=parseFloat(m[2].replace(',','.'));
+    var q=l.match(/(\d+)\s*[xX@*]\s*(\d{1,4}[.,]\d{2})/);if(q){price=parseFloat(q[2].replace(',','.'));nm=nm.replace(q[0],'');}
+    var sz=nm.match(/(\d+(?:[.,]\d+)?)\s*(kg|gms|gm|g|ml|ltr|lt|l|pcs|pc)\b/i),size=1,unit='pc';
+    if(sz){size=parseFloat(sz[1].replace(',','.'));var u=sz[2].toLowerCase();unit=/^(gms|gm|g)$/.test(u)?'g':u==='kg'?'kg':u==='ml'?'ml':/^(ltr|lt|l)$/.test(u)?'l':'pc';}
+    nm=nm.replace(/^\W*\d{3,}\s*/,'').replace(/(\d+(?:[.,]\d+)?)\s*(kg|gms|gm|g|ml|ltr|lt|l|pcs|pc)\b/ig,'').replace(/[^A-Za-z0-9 &'-]/g,' ').replace(/\s+/g,' ').trim();
+    if(nm.length<2||!(price>0))return;
+    var low=nm.toLowerCase(),hit=names.find(function(n){return n.toLowerCase().split(' ').every(function(w){return low.indexOf(w)>=0})});
+    rows.push({on:true,name:(hit||titleCase(nm)).slice(0,60),size:size||1,unit:unit,price:price});
+  });
+  return {shop:shop,date:date,rows:rows};
+}
+function ocrReceipt(file){
+  openSheet(shead('Reading your receipt')+'<p class="est" style="margin:0">Reading on your phone. The first time takes longer while the reader downloads.</p><div class="bar"><i id="ocrbar" style="width:2%"></i></div>');
+  loadTess().then(function(){
+    return shrink(file).then(function(img){return Tesseract.recognize(img,'eng',{logger:function(m){var b=document.getElementById('ocrbar');if(b&&m.status==='recognizing text')b.style.width=Math.round(m.progress*100)+'%';}});});
+  }).then(function(r){
+    R=parseReceipt(r.data.text||'');R.free=true;
+    if(!R.rows.length){openSheet(shead('No prices found')+'<p class="note" style="margin:0">I could not read any item lines. Try a sharper, flat photo in good light, or type the prices in Prices.</p><button class="btn" data-a="scan">Try another photo</button><input type="file" accept="image/*" id="rcpt" class="hide" data-c="rcpt">');return;}
+    drawReceipt();
+  }).catch(function(){closeSheet();toast('The receipt reader did not load. Check your internet and try again.');});
+}
+
+/* ---------- check my week with Claude ---------- */
+function weekPrompt(){
+  var T=totals(),L=T.L,out=[];
+  out.push('I am planning my household week in '+(S.city||'Qatar')+'. Currency: '+(S.currency||'QAR')+'. Week: '+weekLabel().replace('–','-')+'.');
+  out.push(S.monthly>0?'Monthly target: '+money(S.monthly)+', so about '+money(T.share)+' a week. My current estimate is '+money(T.total)+(T.unknown?' plus '+T.unknown+' lines with no price':'')+'.':'I have not set a budget yet. My current estimate is '+money(T.total)+'.');
+  out.push('','Meals:');
+  sortedMeals().forEach(function(m){
+    var d=pISO(m.day),c=mealCost(m);
+    out.push('- '+DOW[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]+' '+m.slot.toLowerCase()+': '+m.name+(m.type==='buy'?', buy '+(m.qty||1)+' order'+((m.qty||1)>1?'s':'')+', price per order '+(m.price==null?'unknown':money(m.price)):', cook'+(recipe(m.recipeId)?' for '+m.servings+', ingredients about '+money(c.cost):', no ingredient list')));
+  });
+  out.push('','Shopping list (what I need, then the pack price I have and when I got it):');
+  L.foods.concat(L.items).forEach(function(l){
+    var o=l.opt,need=l.unit==='pc'?trim(l.amt)+' pc':fmtAmt(l.amt,l.unit);
+    out.push('- '+l.name+', need '+need+': '+(o?fmtAmt(o.size,l.unit)+' pack = '+money(o.price)+' ('+(o.est?'rough estimate':'paid')+(o.at?', '+MON[pISO(o.at).getMonth()]+' '+pISO(o.at).getFullYear():'')+')':'no price'));
+  });
+  out.push('','Please:','1. Tell me in plain words if this week fits my budget, and give up to 3 simple ways to save.','2. Check prices for today. For meals I buy, give the usual price of one order at ordinary restaurants and delivery apps near me. Fill in missing prices and fix ones that look wrong or out of date. Only list prices you add or change.',
+  'Keep it short. End your reply with this block, one line per price, using my names exactly:','PRICES','meal | <meal name> | <low> | <high> | <typical>','item | <item name> | <pack size> | <g, kg, ml, l or pc> | <pack price>','END');
+  return out.join('\n');
+}
+function sheetAskWeek(){
+  openSheet(shead('Check my week with Claude')+'<div class="stack">'+
+   '<ol class="steps"><li>Tap <b>Open Claude</b>. Your week is copied and sent as the question.</li><li>Read Claude\'s advice. Copy the whole reply.</li><li>Come back and tap <b>Paste answer</b>. You check the prices before saving.</li></ol>'+
+   '<button class="btn" data-a="openclaude">Open Claude</button><button class="btn line" data-a="copyq">Copy the question only</button>'+
+   '<div class="fld"><span>Claude\'s answer</span><textarea id="ans" style="min-height:140px" placeholder="Paste the reply here"></textarea></div>'+
+   '<button class="btn" data-a="readans">Paste answer</button>'+
+   '<p class="note" style="margin:0">Uses your own Claude account in a new tab. Nothing is sent from this app by itself.</p></div>');
+}
+function parseAnswer(text){
+  var meals=[],items=[];
+  text.split(/\n/).forEach(function(l){
+    var p=l.replace(/[`*]/g,'').split('|').map(function(x){return x.trim()});
+    if(p.length<5)return;
+    var kind=p[0].toLowerCase();
+    if(kind==='meal'){
+      var m=S.meals.find(function(x){return key(x.name)===key(p[1])});
+      var lo=num(p[2]),hi=num(p[3]),ty=num(p[4]);
+      if(m&&lo!=null&&hi!=null){if(hi<lo){var t=lo;lo=hi;hi=t;}if(ty==null)ty=(lo+hi)/2;meals.push({on:true,id:m.id,name:m.name,lo:lo,hi:hi,ty:ty});}
+    }else if(kind==='item'){
+      var sz=num(p[2]),u=(p[3]||'').toLowerCase(),pr=num(p[4]);
+      if(['g','kg','ml','l','pc'].indexOf(u)<0)u='pc';
+      if(p[1]&&sz>0&&pr!=null)items.push({on:true,name:p[1],size:sz,unit:u,price:pr});
+    }
+  });
+  return {meals:meals,items:items};
+}
+var ANS=null;
+function drawAnswer(){
+  var h=shead('Prices from Claude')+'<div class="stack"><p class="note" style="margin:0">These are estimates. Untick anything that looks wrong, then save.</p>';
+  if(ANS.meals.length)h+='<div class="lab">Meals to buy, per order</div><div class="card">'+ANS.meals.map(function(m,i){return '<label class="row"><input type="checkbox" id="am-'+i+'"'+(m.on?' checked':'')+'><span class="grow"><span class="n">'+esc(m.name)+' <small>'+money(m.lo)+' – '+money(m.hi)+'</small></span><span class="lead"></span><span class="p">'+money(m.ty)+'</span></span></label>'}).join('')+'</div>';
+  if(ANS.items.length)h+='<div class="lab">Shopping items, per pack</div><div class="card">'+ANS.items.map(function(x,i){return '<label class="row"><input type="checkbox" id="ai-'+i+'"'+(x.on?' checked':'')+'><span class="grow"><span class="n">'+esc(x.name)+' <small>'+esc(trim(x.size)+' '+(x.unit==='l'?'L':x.unit))+'</small></span><span class="lead"></span><span class="p">'+money(x.price)+'</span></span></label>'}).join('')+'</div>';
+  h+='<button class="btn" data-a="saveans">Save these prices</button></div>';
+  openSheet(h);
+}
+function saveAnswer(){
+  var n=0,d=iso(today());
+  ANS.meals.forEach(function(m,i){var c=document.getElementById('am-'+i);if(!c||!c.checked)return;var x=S.meals.find(function(y){return y.id===m.id});if(!x)return;x.range={lo:m.lo,hi:m.hi,at:d,where:'From Claude'};x.price=Math.round(m.ty*100)/100;n++;});
+  ANS.items.forEach(function(x,i){var c=document.getElementById('ai-'+i);if(!c||!c.checked)return;upsertPrice(x.name,x.size,x.unit,x.price,'',d,true);n++;});
+  touch();closeSheet();toast(n?'Saved '+n+' price'+(n===1?'':'s')+'.':'Nothing saved.');
+}
+
+function saveReceipt(){
+  readReceipt();
+  if(R.date>iso(today()))R.date=iso(today());
+  var saved=0,ticked=0,keys={};
+  R.rows.forEach(function(x){
+    if(!x.on||!x.name||!(x.size>0)||x.price==null)return;
+    keys[upsertPrice(x.name,x.size,x.unit,x.price,R.shop,R.date,false)]=1;saved++;
+  });
+  if(!saved){toast('Nothing to save. Tick a line with a size and price.');return;}
+  var L=lines();
+  L.foods.concat(L.items).forEach(function(l){if(keys[l.k]&&!S.checks[l.id]){S.checks[l.id]=true;ticked++;}});
+  touch();closeSheet();
+  toast('Saved '+saved+' price'+(saved===1?'':'s')+(ticked?', ticked '+ticked+' on your list':'')+'.');
+}
+
+function estimateItem(i){
+  if(!SAMPLE){toast('Price check is not available here.');return;}
+  readPrice();var P=psheet,o=P.opts[i],n=parseFloat(o.size);
+  var name=(P.name||'').trim();
+  if(!name||!(n>0)){toast('Add the item name and size first.');return;}
+  o.busy=true;drawPrice();
+  SAMPLE.json('Estimate the usual supermarket shelf price today ('+iso(today())+') in '+(S.city||'Qatar')+' of: "'+name+'", pack size '+n+' '+o.u+'. Currency '+(S.currency||'QAR')+'. Use ordinary mid-range supermarkets. Reply with JSON only: {"price":number,"low":number,"high":number}',{modelTier:'quick'})
+  .then(function(r){
+    var p=num(r&&r.price);
+    if(p==null){toast('No clear price came back.');return;}
+    o.price=String(Math.round(p*100)/100);o.estAt=iso(today());o.estVal=o.price;
+    o.hint='Estimate '+money(num(r.low)!=null?r.low:p)+' – '+money(num(r.high)!=null?r.high:p)+'. Not a live price.';
+  },function(e){aiErr(e,'estimate the price');})
+  .then(function(){o.busy=false;if(psheet===P)drawPrice();});
+}
+
+function ingText(r){return r.ing.map(function(g){return g[0]+', '+fmtAmt(g[1],g[2])}).join('\n')}
+function sheetRecipe(id,mealId){
+  var r=id?recipe(id):null;
+  openSheet(shead(r?'Edit recipe':'Your recipe')+'<div class="stack">'+
+   '<div class="fld"><span>Name</span><input type="text" id="f-name" value="'+esc(r?r.name:(mealId&&(S.meals.find(function(x){return x.id===mealId})||{}).name||''))+'"></div>'+
+   '<div class="fld"><span>Serves</span><input type="number" id="f-n" min="1" max="20" value="'+(r?r.servings:4)+'" inputmode="numeric"></div>'+
+   '<div class="fld"><span>Ingredients, one per line: name, amount</span><textarea id="f-ing" placeholder="Chicken thighs, 1 kg&#10;Soy sauce, 120 ml&#10;Eggs, 3 pcs">'+esc(r?ingText(r):'')+'</textarea></div>'+
+   '<div class="fld"><span>Steps, one per line</span><textarea id="f-steps">'+esc(r?r.steps.join('\n'):'')+'</textarea></div>'+
+   '<p class="note" id="f-err" style="margin:0"></p>'+
+   '<button class="btn" data-a="saverecipe" data-r="'+(r?r.id:'')+'" data-m="'+(mealId||'')+'">Save recipe</button>'+'</div>');
+}
+function parseIng(text){
+  var out=[],bad=[];
+  text.split('\n').forEach(function(line){
+    var t=line.trim();if(!t)return;
+    var m=t.match(/^(.+?)\s*[,|:]\s*([\d.]+)\s*(kg|g|ml|l|pcs|pc|piece|pieces)?$/i);
+    if(!m){bad.push(t);return;}
+    var u=(m[3]||'pc').toLowerCase();if(u==='pcs'||u.indexOf('piece')===0)u='pc';
+    var b=toBase(parseFloat(m[2]),u);
+    out.push([m[1].trim(),b.amt,b.unit]);
+  });
+  return {out:out,bad:bad};
+}
+var psheet=null;
+function sheetPrice(k,newItem){
+  var e=k?entry(k):null,name='',fam='g';
+  if(k){var parts=k.split('|');fam=parts[1];name=e?e.name:(allPriceKeys().find(function(x){return x.k===k})||{name:parts[0]}).name;}
+  psheet={k:k,name:name,fam:fam,isNew:!!newItem,use:e?e.use||0:0,opts:(e?e.options:[]).map(function(o){var d=dispSize(o.size,fam);return {size:d.n,u:d.u,price:String(o.price),p0:String(o.price),store:o.store||'',at:o.at||null,est:!!o.est,hist:o.hist||null}})};
+  if(!psheet.opts.length)psheet.opts.push({size:'',u:fam==='pc'?'pc':(fam==='g'?'g':'ml'),price:'',store:''});
+  drawPrice();
+}
+function readPrice(){
+  if(!psheet)return;
+  if(psheet.isNew){psheet.name=val('p-name');psheet.fam=val('p-fam')||psheet.fam;}
+  psheet.opts.forEach(function(o,i){
+    o.size=val('p-size-'+i);o.u=val('p-u-'+i);o.price=val('p-price-'+i);o.store=val('p-store-'+i);
+  });
+  var r=document.querySelector('input[name=puse]:checked');if(r)psheet.use=+r.value;
+}
+function drawPrice(){
+  var P=psheet,fam=P.fam;
+  var h=shead(P.isNew?'Add item price':P.name)+'<div class="stack">';
+  if(P.isNew)h+='<div class="two"><div class="fld"><span>Item</span><input type="text" id="p-name" value="'+esc(P.name)+'" placeholder="Hand wash"></div><div class="fld"><span>Sold by</span><select id="p-fam" data-c="pfam"><option value="g"'+(fam==='g'?' selected':'')+'>Weight</option><option value="ml"'+(fam==='ml'?' selected':'')+'>Volume</option><option value="pc"'+(fam==='pc'?' selected':'')+'>Pieces</option></select></div></div>';
+  h+='<p class="note" style="margin:0">Add each size you have seen. Two sizes let me flag bulk deals.</p>';
+  P.opts.forEach(function(o,i){
+    h+='<div class="stack" style="padding:12px 0;border-top:1px solid var(--hl)"><div class="three">'+
+     '<div class="fld"><span>Size</span><input type="number" id="p-size-'+i+'" step="any" min="0" value="'+esc(o.size)+'" inputmode="decimal"></div>'+
+     '<div class="fld"><span>Unit</span><select id="p-u-'+i+'">'+unitsFor(fam).map(function(u){return '<option value="'+u+'"'+(u===o.u?' selected':'')+'>'+(u==='pc'?'pcs':u==='l'?'L':u)+'</option>'}).join('')+'</select></div>'+
+     '<div class="fld"><span>Price</span><input type="number" id="p-price-'+i+'" step="0.01" min="0" value="'+esc(o.price)+'" inputmode="decimal"></div></div>'+
+     '<div class="fld"><span>Shop</span><input type="text" id="p-store-'+i+'" value="'+esc(o.store)+'" placeholder="Where you buy it"></div>'+
+     '<p class="est" style="margin:0">'+(o.hint?esc(o.hint):o.at?'<span class="'+(isOld(o)?'old':'')+'">'+(o.est?'Estimated ':'Paid ')+fmtDate(o.at)+(isOld(o)?'. Over 3 months old, prices may have gone up.':'')+'</span>':o.p0!=null?'Date not known.':'')+'</p>'+
+     (SAMPLE?'<button class="btn sm line" data-a="estitem" data-i="'+i+'"'+(o.busy?' disabled':'')+'>'+(o.busy?'Checking…':'Estimate today\'s price')+'</button>':'')+
+     '<div style="display:flex;justify-content:space-between;align-items:center">'+(P.opts.length>1?'<label style="display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px"><input type="radio" name="puse" value="'+i+'"'+(P.use===i?' checked':'')+'>Use for my estimate</label><button class="btn sm warn" data-a="delopt" data-i="'+i+'">Remove size</button>':'')+'</div></div>';
+  });
+  h+='<button class="btn line" data-a="addopt">Add another size</button><button class="btn" data-a="saveprice">Save prices</button>'+(P.k&&entry(P.k)?'<button class="btn warn" data-a="delprice">Delete this item from the log</button>':'')+'</div>';
+  openSheet(h);
+}
+function sheetSettings(){
+  openSheet(shead('Settings')+'<div class="stack">'+
+   '<div class="fld"><span>Monthly target ('+cur()+')</span><input type="number" id="s-m" step="1" min="0" value="'+(S.monthly||'')+'" inputmode="decimal"></div>'+
+   '<div class="two"><div class="fld"><span>Currency code</span><input type="text" id="s-c" value="'+esc(S.currency)+'" maxlength="6"></div><div class="fld"><span>City or country</span><input type="text" id="s-city" value="'+esc(S.city)+'"></div></div>'+
+   '<div class="fld"><span>Week starts on</span><input type="date" id="s-w" value="'+S.weekStart+'"></div>'+
+   '<p class="note" style="margin:0">Weekly share is the monthly budget divided across the weeks of a year (52 ÷ 12).</p>'+
+   '<button class="btn" data-a="savesettings">Save</button>'+
+   '<div class="lab" style="margin-top:8px">Your data</div><p class="note" style="margin:0">'+'Saved on this phone or computer only. Use Download backup to move it to another device.'+'</p>'+
+   '<button class="btn line" data-a="backup">Download backup</button><button class="btn line" data-a="exportjson">Show backup text</button><button class="btn line" data-a="importjson">Restore from backup text</button>'+
+   '<button class="btn warn" data-a="clearplan">Clear this week\'s plan</button><button class="btn line" data-a="starter">Add missing starter prices</button><button class="btn warn" data-a="resetrec">Restore the ten starter recipes</button></div>');
+}
+
+/* ---------- actions ---------- */
+function currentChecksReset(){S.checks={};}
+function setType(id,v){
+  var m=S.meals.find(function(x){return x.id===id});if(!m||m.type===v)return;
+  m.type=v;
+  if(v==='cook'&&!m.recipeId&&m.dishId){var d=dishes().find(function(x){return x.id===m.dishId});if(d&&d.r&&recipe(d.r)){m.recipeId=d.r;m.servings=recipe(d.r).servings;}}
+  if(v==='cook'&&!m.servings)m.servings=4;
+  if(v==='buy'&&!m.qty)m.qty=1;
+  if(v==='buy'&&m.recipeId)m.price=m.range?m.price:null;
+  touch();
+  if(sheetMealId===id&&document.querySelector('[data-a=delmeal][data-id="'+id+'"]'))sheetMeal(id);
+  if(v==='buy'&&!m.range)estimateMeal(id);
+}
+var A={
+  close:function(){closeSheet()},
+  ovclose:function(t,e){if(e.target===t)closeSheet()},
+  settings:function(){sheetSettings()},
+  goto:function(t){location.hash='#'+t.dataset.t;window.scrollTo(0,0)},
+  wk:function(t){var n=+t.dataset.d;S.weekStart=iso(addDays(pISO(S.weekStart),n));
+    S.meals.forEach(function(m){m.day=iso(addDays(pISO(m.day),n));});
+    currentChecksReset();touch();render();},
+  add:function(){sheetAdd()},
+  addbuy:function(){sheetBuy()},additem:function(){sheetItem()},
+  pick:function(){sheetPick(null)},
+  cell:function(t){sheetPick({day:t.dataset.day,slot:t.dataset.slot})},
+  cuis:function(t){document.querySelectorAll('#seg button').forEach(function(b){b.setAttribute('aria-pressed',b===t?'true':'false')});filterDishes();},
+  tog:function(t){
+    var id=t.dataset.id,i=picks.indexOf(id);
+    if(i>=0){picks.splice(i,1);t.setAttribute('aria-pressed','false');}else{picks.push(id);t.setAttribute('aria-pressed','true');}
+    updPick();
+  },
+  addpicks:function(){
+    var ids=[];
+    picks.forEach(function(id,n){
+      var d=dishes().find(function(x){return x.id===id});if(!d)return;
+      var day,slot=d.slot;
+      if(n===0&&pickTarget){day=pickTarget.day;slot=pickTarget.slot;}else day=freeDay(slot);
+      var r=d.r?recipe(d.r):null;
+      var m={id:uid(),type:pickMode,qty:1,dishId:d.id,recipeId:r?r.id:null,name:d.name,day:day,slot:slot,servings:r?r.servings:4,price:null};
+      S.meals.push(m);ids.push(m.id);
+    });
+    if(!ids.length)return;
+    touch();
+    if(ids.length===1&&pickTarget)closeSheet();else sheetArrange(ids);
+    if(pickMode==='buy')ids.forEach(function(id){estimateMeal(id);});
+  },
+  newdish:function(){sheetNewDish()},
+  pmode:function(t){pickMode=t.dataset.v;document.querySelectorAll('#pm button').forEach(function(b){b.setAttribute('aria-pressed',b===t?'true':'false')});},
+  mtype:function(t){setType(t.dataset.id,t.dataset.v);},
+  qty:function(t){var m=S.meals.find(function(x){return x.id===t.dataset.id});if(!m)return;m.qty=Math.max(1,Math.min(20,(m.qty||1)+(+t.dataset.d)));touch();sheetMeal(m.id);},
+  estmeal:function(t){estimateMeal(t.dataset.id);},
+  listby:function(t){S.listBy=t.dataset.v;touch();render();},
+  scan:function(){var f=document.getElementById('rcpt');if(f){f.value='';f.click();}},
+  saverc:function(){saveReceipt();},
+  askweek:function(){sheetAskWeek();},
+  openclaude:function(){
+    var q=weekPrompt(),u='https://claude.ai/new?q='+encodeURIComponent(q);
+    try{navigator.clipboard&&navigator.clipboard.writeText(q).catch(function(){});}catch(e){}
+    if(u.length>7000){u='https://claude.ai/new';toast('Your week is long, so it is copied. Paste it into Claude.');}
+    window.open(u,'_blank','noopener');
+  },
+  copyq:function(){copy(weekPrompt(),'Question copied. Paste it into Claude.');},
+  readans:function(){var t=val('ans');if(!t.trim()){toast('Paste Claude\'s reply first.');return;}ANS=parseAnswer(t);if(!ANS.meals.length&&!ANS.items.length){toast('No price block found. Copy the whole reply, including the PRICES lines.');return;}drawAnswer();},
+  saveans:function(){saveAnswer();},
+  estitem:function(t){estimateItem(+t.dataset.i);},
+  savedish:function(){
+    var n=val('f-name').trim();if(!n){toast('Type the dish name.');return;}
+    var d={id:'u-'+uid(),name:n,cu:val('f-cu'),slot:val('f-s'),r:null,custom:true};
+    S.custom.push(d);touch();sheetPick(pickTarget,d.id);
+  },
+  savebuy:function(){
+    var n=val('f-name').trim();if(!n){toast('Type what you want to buy.');return;}
+    var p=val('f-p');
+    S.meals.push({id:uid(),type:'buy',name:n,day:val('f-d'),slot:val('f-s'),price:p===''?null:Math.max(0,parseFloat(p))});
+    touch();closeSheet();
+  },
+  saveitem:function(t){
+    var n=val('f-name').trim();if(!n){toast('Give the item a name.');return;}
+    var b=toBase(Math.max(0,parseFloat(val('f-n'))||0),val('f-u'));
+    var rep=document.getElementById('f-rep').checked;
+    if(t.dataset.id){var it=S.items.find(function(x){return x.id===t.dataset.id});if(it){it.name=n;it.amt=b.amt;it.unit=b.unit;it.repeat=rep;}}
+    else S.items.push({id:uid(),name:n,amt:b.amt||1,unit:b.unit,repeat:rep});
+    touch();closeSheet();
+  },
+  item:function(t){sheetItem(t.dataset.id)},
+  delitem:function(t){S.items=S.items.filter(function(x){return x.id!==t.dataset.id});touch();closeSheet();},
+  meal:function(t){sheetMeal(t.dataset.id)},
+  delmeal:function(t){S.meals=S.meals.filter(function(x){return x.id!==t.dataset.id});touch();closeSheet();},
+  srv:function(t){var m=S.meals.find(function(x){return x.id===t.dataset.id});if(!m)return;m.servings=Math.max(1,Math.min(20,m.servings+(+t.dataset.d)));touch();sheetMeal(m.id);},
+  newrecipe:function(t){sheetRecipe(null,t.dataset.m)},
+  editrecipe:function(t){sheetRecipe(t.dataset.r)},
+  saverecipe:function(t){
+    var name=val('f-name').trim(),ing=parseIng(val('f-ing')),steps=val('f-steps').split('\n').map(function(s){return s.trim()}).filter(Boolean);
+    var err=document.getElementById('f-err');
+    if(!name){err.textContent='Give the recipe a name.';return;}
+    if(ing.bad.length){err.textContent='I could not read: '+ing.bad[0]+'. Use "name, amount", like "Eggs, 3 pcs".';return;}
+    if(!ing.out.length){err.textContent='Add at least one ingredient.';return;}
+    var sv=Math.max(1,parseInt(val('f-n'),10)||4),id=t.dataset.r;
+    if(id){var r=recipe(id);r.name=name;r.servings=sv;r.ing=ing.out;r.steps=steps;S.meals.forEach(function(m){if(m.recipeId===id){m.name=name;}});}
+    else{id='r-'+uid();S.recipes.push({id:id,name:name,servings:sv,ing:ing.out,steps:steps});
+      var lm=S.meals.find(function(x){return x.id===t.dataset.m});if(lm){lm.recipeId=id;lm.servings=sv;lm.price=null;}}
+    touch();closeSheet();
+  },
+  price:function(t){sheetPrice(t.dataset.k)},
+  newprice:function(){sheetPrice(null,true)},
+  addopt:function(){readPrice();psheet.opts.push({size:'',u:psheet.fam==='pc'?'pc':(psheet.fam==='g'?'g':'ml'),price:'',store:''});drawPrice();},
+  delopt:function(t){readPrice();psheet.opts.splice(+t.dataset.i,1);if(psheet.use>=psheet.opts.length)psheet.use=0;drawPrice();},
+  saveprice:function(){
+    readPrice();var P=psheet;
+    var name=P.name.trim();if(!name){toast('Give the item a name.');return;}
+    var opts=[];
+    P.opts.forEach(function(o){
+      var n=parseFloat(o.size),p=parseFloat(o.price);
+      if(n>0&&p>=0&&o.price!==''){
+        var changed=o.price!==o.p0,isEst=changed&&o.estVal!=null&&o.price===o.estVal;
+        var hist=o.hist||undefined;if(changed&&!o.est&&o.at&&o.p0!==''){hist=(hist||[]).concat([{p:parseFloat(o.p0),at:o.at}]).slice(-12);}
+        opts.push({id:uid(),size:n*MULT[o.u],price:p,store:o.store.trim(),at:changed?iso(today()):(o.at||null),est:changed?isEst:o.est,hist:hist});
+      }
+    });
+    if(!opts.length){toast('Add a size and a price.');return;}
+    var k=P.k||pk(name,P.fam);
+    S.prices[k]={name:name,fam:P.fam,use:Math.min(P.use,opts.length-1),options:opts};
+    touch();closeSheet();
+  },
+  delprice:function(){delete S.prices[psheet.k];touch();closeSheet();},
+  bulk:function(t){var e=entry(t.dataset.k);if(e){e.use=+t.dataset.i;touch();render();toast('Switched. Your estimate now uses the bigger size.');}},
+  swapmeal:function(t){var m=S.meals.find(function(x){return x.id===t.dataset.id}),r=recipe(t.dataset.r);if(m&&r){m.recipeId=r.id;m.name=r.name;touch();render();}},
+  fewer:function(t){var it=S.items.find(function(x){return x.id===t.dataset.id});if(it&&it.amt>1){it.amt-=1;touch();render();}},
+  savesettings:function(){
+    S.monthly=Math.max(0,parseFloat(val('s-m'))||0);
+    S.currency=(val('s-c')||'').trim().toUpperCase().slice(0,6);
+    S.city=val('s-city').trim();
+    var w=val('s-w');if(w&&w!==S.weekStart){S.weekStart=w;currentChecksReset();}
+    touch();closeSheet();
+  },
+  starter:function(){var n=addStarter(S);touch();closeSheet();toast(n?'Added '+n+' starter prices.':'All starter prices are already in your log.');},
+  clearplan:function(){S.meals=[];S.items=[];S.checks={};touch();closeSheet();},
+  resetrec:function(){
+    var have={};S.recipes.forEach(function(r){have[r.id]=1;});
+    RECIPES.forEach(function(r){if(!have[r.id])S.recipes.push(JSON.parse(JSON.stringify(r)));});
+    touch();toast('Starter recipes are back.');
+  },
+  backup:function(){
+    saveFile('budget-planner-backup-'+iso(today())+'.json',new Blob([JSON.stringify(S)],{type:'application/json'}),'Backup saved.');
+  },
+  exportjson:function(){
+    openSheet(shead('Backup text')+'<div class="stack"><p class="note" style="margin:0">Copy this text and keep it somewhere safe.</p><textarea id="f-json" readonly style="min-height:200px">'+esc(JSON.stringify(S))+'</textarea><button class="btn" data-a="copyjson">Copy</button></div>');
+  },
+  copyjson:function(){copy(val('f-json'),'Copied.');},
+  importjson:function(){
+    openSheet(shead('Restore from backup')+'<div class="stack"><p class="note" style="margin:0">Paste your backup text. This replaces what is here now.</p><textarea id="f-json" style="min-height:200px"></textarea><p class="note" id="f-err" style="margin:0"></p><button class="btn" data-a="doimport">Restore</button></div>');
+  },
+  doimport:function(){
+    try{var o=JSON.parse(val('f-json'));if(!o||o.v!==1||!Array.isArray(o.meals))throw 0;S=norm(o);touch();closeSheet();toast('Restored.');}
+    catch(e){document.getElementById('f-err').textContent='That text is not a backup from this app.';}
+  },
+  copylist:function(){copy(listText(),'List copied.');},
+  pdf:function(){makePDF();}
+};
+function saveFile(fn,blob,msg){
+  try{var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);toast(msg);}
+  catch(e){toast('The file was not saved.');}
+}
+function copy(text,msg){
+  try{navigator.clipboard.writeText(text).then(function(){toast(msg)}).catch(function(){showText(text)});}catch(e){showText(text);}
+}
+function showText(text){openSheet(shead('Select and copy')+'<textarea readonly id="f-json" style="min-height:240px">'+esc(text)+'</textarea>');var t=document.getElementById('f-json');if(t){t.focus();t.select();}}
+function listText(){
+  var L=lines(),out=['Shopping list, '+weekLabel(),''];
+  function add(t,arr,fn){if(arr.length){out.push(t);arr.forEach(function(x){out.push(fn(x))});out.push('');}}
+  add('Groceries',L.foods,function(l){return '[ ] '+l.name+', '+fmtAmt(l.amt,l.unit)+(l.cost!=null?', '+money(l.cost):'')});
+  add('Ready to eat',L.ready,function(m){var c=m.type==='buy'?buyCost(m):m.price;return '[ ] '+m.name+((m.qty||1)>1&&m.type==='buy'?' x'+m.qty:'')+(c!=null?', '+money(c):'')});
+  add('Everyday items',L.items,function(l){return '[ ] '+l.name+', '+(l.unit==='pc'?'×'+trim(l.amt):fmtAmt(l.amt,l.unit))+(l.cost!=null?', '+money(l.cost):'')});
+  var T=totals();out.push('Estimate: '+money(T.total)+' '+S.currency);
+  return out.join('\n');
+}
+
+/* ---------- PDF ---------- */
+function makePDF(){
+  if(!window.jspdf){toast('The PDF tool did not load. Check your connection and try again.');return;}
+  var J=window.jspdf.jsPDF,doc=new J({unit:'mm',format:'a4'}),L0=18,W=174,y=20;
+  function need(h){if(y+h>280){doc.addPage();y=20;}}
+  function txt(t,size,bold,color,gap){
+    doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size);doc.setTextColor.apply(doc,color||[31,27,22]);
+    var ls=doc.splitTextToSize(String(t),W),lh=size*0.42;
+    ls.forEach(function(l){need(lh);doc.text(l,L0,y);y+=lh;});y+=(gap==null?2:gap);
+  }
+  function rowLeader(left,right,box,done){
+    need(7);doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(31,27,22);
+    var x=L0;
+    if(box){doc.setDrawColor(31,27,22);doc.setLineWidth(0.25);doc.rect(L0,y-3.2,3.6,3.6);x=L0+6;}
+    doc.text(left,x,y);
+    var lw=doc.getTextWidth(left),rw=doc.getTextWidth(right);
+    doc.setDrawColor(150,140,128);doc.setLineWidth(0.25);
+    if(doc.setLineDashPattern)doc.setLineDashPattern([0.3,1.2],0);
+    var x1=x+lw+2,x2=L0+W-rw-2;
+    if(x2>x1)doc.line(x1,y-0.6,x2,y-0.6);
+    if(doc.setLineDashPattern)doc.setLineDashPattern([],0);
+    doc.text(right,L0+W,y,{align:'right'});y+=6.5;
+  }
+  var T=totals(),Ls=T.L;
+  txt('Weekly plan',22,true,null,1);
+  txt(weekLabel().replace('–','-'),11,false,[94,85,74],4);
+  txt('Estimate '+money(T.total)+' '+S.currency+(T.share>0?'   Weekly share '+money(T.share)+'   '+(T.share-T.total>=0?money(T.share-T.total)+' left':'over by '+money(T.total-T.share)):''),11,true,null,6);
+  var sg=shopGroups();
+  if(sg.length){txt('Where to buy',14,true,null,2);sg.forEach(function(g){rowLeader(shopLabel(g.name)+' ('+g.lines.length+' line'+(g.lines.length===1?'':'s')+')',money(g.total)+(g.unknown?'+':''),false);});y+=3;}
+  txt('Meals',14,true,null,2);
+  sortedMeals().forEach(function(m){
+    var d=pISO(m.day),c=mealCost(m);
+    rowLeader(DOW[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]+', '+m.slot+': '+m.name+(m.type==='buy'?' (buy'+((m.qty||1)>1?' x'+m.qty:'')+')':' (cook, serves '+m.servings+')'),c.unknown&&!c.cost?'no price':money(c.cost),false);
+  });
+  y+=3;
+  txt('Shopping checklist',14,true,null,2);
+  function grp(t,arr,f){if(!arr.length)return;txt(t,11,true,[94,85,74],1);arr.forEach(function(x){var r=f(x);rowLeader(r[0],r[1],true);});y+=2;}
+  grp('Groceries',Ls.foods,function(l){return [l.name+', '+fmtAmt(l.amt,l.unit),l.cost!=null?money(l.cost):'no price']});
+  grp('Ready to eat',Ls.ready,function(m){var c=m.type==='buy'?buyCost(m):m.price;return [m.name+((m.qty||1)>1&&m.type==='buy'?' x'+m.qty:''),c!=null?money(c):'no price']});
+  grp('Everyday items',Ls.items,function(l){return [l.name+(l.unit==='pc'?(l.amt>1?', x'+trim(l.amt):''):', '+fmtAmt(l.amt,l.unit)),l.cost!=null?money(l.cost):'no price']});
+  var tips=bulkTips();
+  if(tips.length){txt('Bulk tips',14,true,null,2);tips.forEach(function(t){txt(t.name+': '+fmtAmt(t.best.size,t.fam)+' costs '+money(perVal(ucost(t.best),t.fam))+' '+perLabel(t.fam)+' against '+money(perVal(ucost(t.cur),t.fam))+'. Saves about '+money(t.save)+' a month.',10.5,false,null,2);});y+=2;}
+  var cooks=S.meals.filter(function(m){return m.type==='cook'&&recipe(m.recipeId)});
+  if(cooks.length){
+    doc.addPage();y=20;txt('Recipes',16,true,null,3);
+    var done={};
+    cooks.forEach(function(m){
+      if(done[m.recipeId])return;done[m.recipeId]=1;
+      var r=recipe(m.recipeId),f=m.servings/r.servings;
+      need(30);txt(r.name+', serves '+m.servings,13,true,null,2);
+      r.ing.forEach(function(g){txt('- '+g[0]+', '+fmtAmt(g[1]*f,g[2]),10.5,false,null,0.5);});
+      y+=2;r.steps.forEach(function(s,i){txt((i+1)+'. '+s,10.5,false,null,1);});y+=5;
+    });
+  }
+  var fn='weekly-plan-'+S.weekStart+'.pdf';
+  var blob=doc.output('blob');
+  saveFile(fn,blob,'PDF saved.');
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-a]');if(!t)return;
+  var f=A[t.dataset.a];if(f){f(t,e);}
+});
+document.addEventListener('change',function(e){
+  var t=e.target,c=t.dataset&&t.dataset.c;if(!c)return;
+  if(c==='chk'){S.checks[t.dataset.id]=t.checked;touch();render();}
+  else if(c==='mtype'){setType(t.dataset.id,t.value);}
+  else if(c==='rcpt'){if(t.files&&t.files[0])scanReceipt(t.files[0]);}
+  else if(c==='mday'||c==='mslot'||c==='mprice'){
+    var m=S.meals.find(function(x){return x.id===t.dataset.id});if(!m)return;
+    if(c==='mday')m.day=t.value;else if(c==='mslot')m.slot=t.value;else m.price=t.value===''?null:Math.max(0,parseFloat(t.value)||0);
+    touch();if(c==='mprice'&&m.type==='buy')sheetMeal(m.id);
+  }else if(t.id==='b-r'||t.id==='b-n'){S.monthly=Math.max(0,parseFloat(t.value)||0);touch();render();}
+  else if(c==='pfam'){readPrice();psheet.fam=t.value;psheet.opts.forEach(function(o){o.u=t.value==='pc'?'pc':t.value;});drawPrice();}
+});
+document.addEventListener('input',function(e){
+  if(e.target.id==='dq'){filterDishes();}
+  if(e.target.id==='b-r'||e.target.id==='b-n'){
+    var v=Math.max(0,parseFloat(e.target.value)||0);S.monthly=v;
+    if(e.target.id==='b-r'){var n=document.getElementById('b-n');if(n)n.value=v||'';}else{var r=document.getElementById('b-r');if(r)r.value=v;}
+    var f=document.getElementById('sumfig');if(f)f.innerHTML=sumFig();
+  }
+  if(e.target.id==='q'){
+    var q=e.target.value.trim().toLowerCase();
+    document.querySelectorAll('[data-name]').forEach(function(r){r.classList.toggle('hide',q&&r.dataset.name.indexOf(q)<0);});
+  }
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sheet)closeSheet();});
+window.addEventListener('hashchange',route);
+
+/* ---------- start ---------- */
+route();
+})();
+</script>
+</body>
+</html>
